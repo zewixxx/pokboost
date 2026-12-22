@@ -22,7 +22,9 @@ const TYPES: Record<string, string> = {
 export function fileFor(root: string, url: string): string | null {
   const { pathname } = new URL(url);
   try {
-    const file = path.resolve(root, `.${decodeURIComponent(pathname === "/" ? "/index.html" : pathname)}`);
+    // « \ » compte comme « / » partout, pas seulement sous Windows : même refus de sortir du dossier.
+    const asked = decodeURIComponent(pathname === "/" ? "/index.html" : pathname).replaceAll("\\", "/");
+    const file = path.resolve(root, `.${asked}`);
     return file.startsWith(path.resolve(root) + path.sep) ? file : null;
   } catch {
     return null;

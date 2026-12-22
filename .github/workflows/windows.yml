@@ -1,4 +1,5 @@
-# Construit la version Windows et la publie quand un numéro de version est posé : git tag v1.0.0 && git push --tags
+# Construit la version Windows et la publie quand un numéro de version est posé : git tag v2.0.0 && git push --tags
+# Le texte de la page de téléchargement est dans .github/notes-de-version.md : à réécrire avant chaque version.
 name: Version Windows
 
 on:
@@ -28,4 +29,4 @@ jobs:
       - name: Publie les deux fichiers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/*.exe --title "Pokboost ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release/*.exe --title "Pokboost ${GITHUB_REF_NAME#v}" --notes-file .github/notes-de-version.md

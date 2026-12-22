@@ -113,7 +113,7 @@ npm run electron:build  # installeur et version portable, dans release/
 
 1. Crée un dépôt GitHub public nommé `pokboost` et envoies-y ce dossier, sur la branche `main`.
 2. Dans le dépôt : Settings → Pages → Source : **GitHub Actions**. Puis onglet Actions → Site → Run workflow : le site se met en ligne. Relance-le pour le mettre à jour.
-3. Pour la version Windows, pose une étiquette du même numéro que dans `package.json` : `git tag v2.0.0`, puis `git push --tags`. Les deux fichiers apparaissent dans les Releases.
+3. Pour la version Windows, réécris `.github/notes-de-version.md`, puis pose une étiquette du même numéro que dans `package.json` : `git tag v2.0.0`, puis `git push --tags`. Les deux fichiers apparaissent dans les Releases.
 
 Si ton dépôt porte un autre nom, change `homepage` et `repository` dans `package.json` et les liens de cette page.
 
