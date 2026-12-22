@@ -73,8 +73,10 @@ export function Core({ done, heat }: CoreProps) {
     const resize = () => {
       const { width, height } = host.getBoundingClientRect();
       const density = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.max(1, Math.round(width * density));
-      canvas.height = Math.max(1, Math.round(height * density));
+      const [wide, high] = [width, height].map((side) => Math.max(1, Math.round(side * density)));
+      // Donner une taille efface le dessin, même si c'est la même.
+      if (canvas.width !== wide) canvas.width = wide;
+      if (canvas.height !== high) canvas.height = high;
     };
     resize();
     const running = loop(40, (time, elapsed) => {
@@ -91,10 +93,11 @@ export function Core({ done, heat }: CoreProps) {
       painter.set("lit", now.lit[0], now.lit[1], now.lit[2]);
       painter.set("light", now.x, now.y);
       painter.draw();
+      // Posé une fois dessiné : jusque-là, le logo fixe reste à sa place.
+      if (!canvas.isConnected) host.append(canvas);
       return Math.abs(now.heat - goal.current.heat) + Math.abs(now.x - pointer.x) + Math.abs(now.y - pointer.y) < 0.01;
     });
     show.current = running;
-    host.append(canvas);
     const follow = (event: PointerEvent) => {
       const box = host.getBoundingClientRect();
       pointer.x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / 620));

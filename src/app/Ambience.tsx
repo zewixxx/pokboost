@@ -5,7 +5,7 @@ import { calm, heat } from "../ui/motion";
 import { createPainter, loop } from "../ui/webgl";
 import light from "./ambience.frag?raw";
 
-function shine(canvas: HTMLCanvasElement): (() => void) | undefined {
+function shine(host: HTMLElement, canvas: HTMLCanvasElement): (() => void) | undefined {
   const painter = createPainter(canvas, light);
   if (!painter) return undefined;
   let warmth = heat.get();
@@ -16,6 +16,8 @@ function shine(canvas: HTMLCanvasElement): (() => void) | undefined {
     painter.set("heat", warmth);
     painter.set("day", isLight() ? 1 : 0);
     painter.draw();
+    // Posée une fois dessinée : jusque-là, l'image fixe éclaire seule.
+    if (!canvas.isConnected) host.append(canvas);
     return Math.abs(heat.get() - warmth) < 0.004;
   });
   const resize = () => {
@@ -49,9 +51,8 @@ export function Ambience() {
     if (!host || calm()) return;
     // Un canevas neuf à chaque départ : un contexte graphique fermé ne se rouvre pas.
     const canvas = document.createElement("canvas");
-    const stop = shine(canvas);
+    const stop = shine(host, canvas);
     if (!stop) return;
-    host.append(canvas);
     return () => {
       stop();
       canvas.remove();
