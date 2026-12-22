@@ -1,72 +1,86 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
 import { Button } from "./Button";
-import { X } from "./icons";
+import { cx } from "./cx";
 
 interface DialogProps {
-  open: boolean;
-  onClose: () => void;
   title: string;
+  onClose: () => void;
+  wide?: boolean;
+  /** Barre flottante en haut de l'écran : le contenu remplace l'en-tête, le titre ne sert qu'aux lecteurs d'écran. */
+  bar?: boolean;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-const FOCUSABLE =
-  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-
-/** Boîte de dialogue modale : Échap pour fermer, focus piégé, focus rendu à la fermeture. */
-export function Dialog({ open, onClose, title, children }: DialogProps) {
+/** Fenêtre modale native : focus piégé, Échap pour fermer, fond inactif. À monter quand elle doit s'ouvrir. */
+export function Dialog({ title, onClose, wide, bar, footer, children }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const panel = panelRef.current;
-    panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-        return;
-      }
-      if (e.key !== "Tab" || !panel) return;
-      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("keydown", onKey, true);
-      previous?.focus?.();
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
-
+    const dialog = ref.current;
+    // jsdom ne connaît pas showModal : l'attribut suffit aux tests.
+    if (dialog && !dialog.open) dialog.showModal ? dialog.showModal() : dialog.setAttribute("open", "");
+  }, []);
   return (
-    <div
-      className="dialog-scrim"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <dialog
+      ref={ref}
+      className={cx("dialog", wide && "dialog--wide", bar && "dialog--bar")}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
       }}
+      onMouseDown={(event) => event.target === ref.current && onClose()}
     >
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panelRef}>
-        <header className="dialog__header">
-          <h2 className="dialog__title" id={titleId}>
+      {bar ? (
+        <h2 id={titleId} className="sr-only">
+          {title}
+        </h2>
+      ) : (
+        <header className="dialog__head">
+          <h2 id={titleId} className="dialog__title">
             {title}
           </h2>
-          <Button variant="ghost" iconOnly aria-label="Fermer" onClick={onClose} icon={<X size={18} />} />
+          <Button variant="ghost" size="sm" icon={X} aria-label="Fermer" onClick={onClose} />
         </header>
-        <div className="dialog__body">{children}</div>
-      </div>
-    </div>
+      )}
+      <div className="dialog__body">{children}</div>
+      {footer && <footer className="dialog__foot">{footer}</footer>}
+    </dialog>
+  );
+}
+
+interface ConfirmProps {
+  title: string;
+  confirm: string;
+  children: ReactNode;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
+/** Confirmation avant une action irréversible. */
+export function Confirm({ title, confirm, children, onConfirm, onClose }: ConfirmProps) {
+  return (
+    <Dialog
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <Button onClick={onClose}>Annuler</Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              onClose();
+              onConfirm();
+            }}
+          >
+            {confirm}
+          </Button>
+        </>
+      }
+    >
+      <div className="stack soft">{children}</div>
+    </Dialog>
   );
 }

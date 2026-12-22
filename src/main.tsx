@@ -1,19 +1,22 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@fontsource-variable/inter";
-import App from "./App";
-import { applyPreferences } from "./ui/preferences";
+import App from "./app/App";
+import { registerOffline, watchInstall } from "./data/install";
+import { applyAppearance } from "./data/settings";
+import "./styles/fonts.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/ui.css";
 import "./styles/shell.css";
-import "./styles/dashboard.css";
-import "./styles/table.css";
-import "./styles/review.css";
-import "./styles/pages.css";
+import "./styles/boost.css";
+import "./styles/poker.css";
+import "./styles/charts.css";
+import "./styles/views.css";
 
-// Thème et taille du texte appliqués avant le premier rendu : pas de flash blanc.
-applyPreferences();
+// Thème appliqué avant le premier rendu : pas d'éclair blanc.
+applyAppearance();
+watchInstall();
+registerOffline();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

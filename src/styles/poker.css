@@ -1,0 +1,857 @@
+/* Cartes, grille de ranges, table de jeu. */
+
+/* ── Cartes à jouer ─────────────────────────────────────────────── */
+.cards {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pcard {
+  --w: 34px;
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  place-content: center;
+  justify-items: center;
+  width: var(--w);
+  height: calc(var(--w) * 1.36);
+  border-radius: calc(var(--w) * 0.17);
+  background: linear-gradient(170deg, #ffffff 32%, var(--card-face));
+  box-shadow: 0 calc(var(--w) * 0.04) calc(var(--w) * 0.14) rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(16, 21, 29, 0.1);
+  font: 800 calc(var(--w) * 0.54) / 0.95 var(--font-title);
+  font-stretch: 88%;
+  letter-spacing: -0.05em;
+  flex: none;
+}
+
+/* Cartes moyennes et grandes : la valeur en haut à gauche, la couleur en bas à droite. */
+.pcard--md,
+.pcard--lg {
+  grid-template-rows: 1fr 1fr;
+  place-content: stretch;
+  padding: calc(var(--w) * 0.08) calc(var(--w) * 0.12);
+}
+
+.pcard--md > :first-child,
+.pcard--lg > :first-child {
+  justify-self: start;
+  align-self: start;
+}
+
+.pcard--md > .pcard__suit,
+.pcard--lg > .pcard__suit {
+  justify-self: end;
+  align-self: end;
+  font-size: 0.98em;
+}
+
+/* Enseignes dessinées pour l'application (Suit.tsx) : elles prennent la couleur de la carte. */
+.pcard__suit {
+  width: 0.78em;
+  height: 0.78em;
+  margin-top: 0.06em;
+  fill: currentColor;
+}
+
+.pcard--xs { --w: 21px; }
+.pcard--sm { --w: 28px; }
+.pcard--lg { --w: 46px; }
+.pcard--s { color: var(--suit-s); }
+.pcard--h { color: var(--suit-h); }
+.pcard--d { color: var(--suit-d); }
+.pcard--c { color: var(--suit-c); }
+
+.pcard--dim {
+  opacity: 0.45;
+}
+
+.pcard--lit {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Dos : verre noir, l'emblème au centre, un fil de lumière au bord. */
+.pcard--back {
+  padding: 0;
+  background:
+    url("../assets/emblem.svg") center / auto 62% no-repeat,
+    radial-gradient(90% 60% at 50% 104%, rgba(255, 98, 46, 0.5), transparent 72%),
+    radial-gradient(90% 50% at 50% -6%, rgba(134, 233, 240, 0.28), transparent 72%),
+    linear-gradient(180deg, #1c2430, #0a0d12);
+  box-shadow:
+    0 calc(var(--w) * 0.04) calc(var(--w) * 0.14) rgba(0, 0, 0, 0.5),
+    inset 0 0 0 max(1px, calc(var(--w) * 0.035)) rgba(226, 238, 255, 0.3);
+}
+
+.pcard--slot {
+  padding: 0;
+  background: color-mix(in oklab, var(--text) 4%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.deck {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.deck__card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 36px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffffff 30%, var(--card-face));
+  font-family: var(--font-title);
+  font-size: clamp(0.72rem, 2.7vw, 0.9rem);
+  font-stretch: 88%;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  box-shadow: inset 0 0 0 1px rgba(16, 21, 29, 0.14);
+  transition: translate var(--slow) var(--spring), box-shadow var(--fast);
+}
+
+.deck__card .pcard__suit {
+  margin-top: 0;
+}
+
+.deck__card:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--braise-vif);
+}
+
+.deck__card[aria-pressed="true"] {
+  background: #ffede2;
+  box-shadow: 0 0 0 2px var(--braise-vif), 0 6px 14px -4px rgba(255, 98, 46, 0.6);
+  translate: 0 -3px;
+}
+
+.deck__card:disabled:not([aria-pressed="true"]) {
+  opacity: 0.28;
+}
+
+@media (max-width: 520px) {
+  /* Au doigt, chaque pixel compte : les grilles mordent sur la marge de leur carte. */
+  .card:not(.card--flush) :is(.deck, .rg) {
+    width: auto;
+    margin-inline: -13px;
+  }
+
+  .deck {
+    gap: 2px;
+  }
+
+  .deck__card {
+    flex-direction: column;
+    gap: 0;
+    min-height: 42px;
+    line-height: 1;
+  }
+}
+
+/* ── Grille des 169 mains ───────────────────────────────────────── */
+.rg {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 620px;
+  container-type: inline-size;
+  user-select: none;
+}
+
+.rg--paint {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.rg--paint .rg__cell {
+  cursor: inherit;
+}
+
+.rg__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4.5px;
+  background: var(--a-fold);
+  color: var(--text-2);
+  font-size: clamp(0.5rem, 2.15cqw, 0.8125rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.rg__cell::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--presence);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 55%), var(--fill);
+}
+
+.rg__ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg__cell--on {
+  color: var(--a-ink);
+}
+
+/*
+ * Le texte change de teinte exactement au bord du remplissage. Les cases vides sont tracées de la même façon :
+ * sinon elles paraîtraient plus grasses que les cases remplies en partie.
+ */
+.rg__cell:not(.rg__cell--on) > .rg__ink,
+.rg__cell--part > .rg__ink {
+  font-weight: 700;
+  background:
+    linear-gradient(90deg, var(--a-ink) var(--reach), transparent 0) bottom / 100% var(--presence) no-repeat,
+    linear-gradient(var(--text-2), var(--text-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .rg__cell:not(.rg__cell--on) > .rg__ink,
+  .rg__cell--part > .rg__ink {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+.rg__cell--out {
+  opacity: 0.45;
+}
+
+.rg__figure {
+  font-size: 0.82em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+button.rg__cell {
+  transition: scale var(--slow) var(--spring);
+}
+
+button.rg__cell:hover {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--text);
+  scale: 1.12;
+}
+
+.rg__cell--marked {
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+}
+
+.rg__cell--selected {
+  box-shadow: inset 0 0 0 2.5px var(--text);
+}
+
+.rg__cell:focus-visible {
+  z-index: 1;
+  outline-offset: 1px;
+}
+
+/* ── Barre de répartition et légendes ───────────────────────────── */
+.sharebar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+
+.sharebar span {
+  min-width: 3px;
+  flex-basis: 0;
+}
+
+.sharebar span:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.sharebar span:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.sharebar span:only-child {
+  border-radius: 6px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend strong {
+  color: var(--text);
+}
+
+.legend__key {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.legend__key--line {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* ── Table de jeu ───────────────────────────────────────────────── */
+.scene {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  /* Jamais plus petite que 290 px de haut : en dessous, cartes et noms se chevauchent (téléphone tenu en largeur). */
+  max-height: max(290px, var(--scene-h, min(56vh, 560px)));
+  aspect-ratio: 1.82;
+}
+
+.scene--portrait {
+  max-height: none;
+  aspect-ratio: 0.82;
+}
+
+.scene__box {
+  position: relative;
+  color: #eef3fa;
+  user-select: none;
+}
+
+/*
+ * Une dalle sombre et polie, dans un rail d'obsidienne. Entre les deux, une ligne de lumière : givre quand le pot est petit,
+ * elle rougit par le bas à mesure qu'il grossit (--heat, de 0 à 1, posé par TableScene).
+ */
+.felt {
+  --rim: linear-gradient(
+    0deg,
+    var(--brasier) calc(var(--heat) * 46% - 22%),
+    var(--braise-vif) calc(var(--heat) * 78% - 14%),
+    var(--peche) calc(var(--heat) * 104% - 5%),
+    var(--nacre) calc(var(--heat) * 120% + 9%),
+    var(--givre-vif) calc(var(--heat) * 120% + 50%)
+  );
+  position: absolute;
+  inset: 12% 5%;
+  border: calc(var(--u) * 1.5) solid transparent;
+  border-radius: 999px;
+  background:
+    var(--grain) padding-box,
+    radial-gradient(ellipse 60% 74% at 50% 34%, var(--felt-hi), transparent 78%) padding-box,
+    linear-gradient(180deg, var(--felt-mid), var(--felt-lo)) padding-box,
+    linear-gradient(180deg, var(--rail-high), var(--rail-low) 42%, #05070a) border-box;
+  box-shadow:
+    0 0 0 1px rgba(226, 238, 255, 0.09),
+    0 calc(var(--u) * 2) calc(var(--u) * 5.5) rgba(0, 0, 0, 0.6),
+    inset 0 calc(var(--u) * 1) calc(var(--u) * 4) rgba(0, 0, 0, 0.45);
+  transition: --heat 900ms var(--ease);
+}
+
+:root[data-theme="light"] .felt {
+  box-shadow:
+    0 0 0 1px rgba(12, 15, 21, 0.12),
+    0 calc(var(--u) * 1.8) calc(var(--u) * 5) rgba(12, 15, 21, 0.34),
+    inset 0 calc(var(--u) * 1) calc(var(--u) * 4) rgba(0, 0, 0, 0.45);
+}
+
+.scene--portrait .felt {
+  inset: 7% 9%;
+}
+
+/* La ligne de lumière, puis son halo sur la dalle : le flou s'applique après la découpe, d'où l'enveloppe. */
+.felt__glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: calc(0.34 + var(--heat) * 0.46);
+  filter: blur(calc(var(--u) * 1.1));
+}
+
+.felt__rim,
+.felt__glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: max(1.5px, calc(var(--u) * 0.24));
+  border-radius: inherit;
+  background: var(--rim);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.felt__glow::before {
+  padding: calc(var(--u) * 1.5);
+}
+
+/* Zone des mises. */
+.felt::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * 2.6);
+  border: 1px solid rgba(226, 238, 255, 0.07);
+  border-radius: inherit;
+}
+
+/* L'emblème, gravé dans la dalle. */
+.felt__mark {
+  position: absolute;
+  inset: 8% 0 10%;
+  background: url("../assets/emblem.svg") center / contain no-repeat;
+  opacity: 0.075;
+  filter: saturate(0.5);
+}
+
+.scene__center {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 1.1);
+  width: max-content;
+  max-width: 78%;
+  transform: translate(-50%, -50%);
+}
+
+.scene__caption {
+  color: rgba(230, 238, 250, 0.74);
+  font: 640 max(10px, calc(var(--u) * 1.3)) / 1.3 var(--font-title);
+  font-stretch: 108%;
+}
+
+.scene__board {
+  display: flex;
+  gap: calc(var(--u) * 0.7);
+}
+
+.scene__box .pcard--lg {
+  --w: max(32px, calc(var(--u) * 5.8));
+}
+
+/* Cartes montrées par les adversaires. */
+.scene__box .pcard--md {
+  --w: max(21px, calc(var(--u) * 4));
+}
+
+.scene__box .pcard--sm {
+  --w: max(17px, calc(var(--u) * 2.9));
+}
+
+/* Table en hauteur : le board se resserre et les noms raccourcissent, pour que les sièges des côtés ne le couvrent pas. */
+.scene--portrait .scene__board .pcard--lg {
+  --w: max(26px, calc(var(--u) * 5.2));
+}
+
+.scene--portrait .scene__board {
+  gap: calc(var(--u) * 0.55);
+}
+
+.scene--portrait .seat__name {
+  max-width: max(calc(var(--u) * 11), 60px);
+}
+
+.scene--portrait .seat:not(.seat--hero) .pcard--md {
+  --w: max(21px, calc(var(--u) * 3.6));
+}
+
+.scene__box .pcard--slot {
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Conteneur souple : la carte n'est pas posée sur une ligne de texte, le board garde la hauteur exacte des cartes. */
+.scene__deal {
+  display: flex;
+  animation: deal 0.46s var(--ease) both;
+}
+
+/* La carte se retourne en se posant. */
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: perspective(calc(var(--u) * 40)) translateY(calc(var(--u) * -1.8)) rotateY(-86deg);
+  }
+}
+
+.pot {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  padding: calc(var(--u) * 0.35) calc(var(--u) * 1.4) calc(var(--u) * 0.35) calc(var(--u) * 0.5);
+  border-radius: var(--r-full);
+  background: rgba(5, 8, 12, 0.6);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, color-mix(in oklab, var(--givre-vif), var(--braise-vif) calc(var(--heat) * 100%)) 42%, transparent);
+  font-size: max(11px, calc(var(--u) * 1.6));
+}
+
+.pot__label {
+  color: rgba(230, 238, 250, 0.7);
+  font-size: 0.86em;
+  font-weight: 580;
+}
+
+.pot strong {
+  font-family: var(--font-title);
+  font-stretch: 106%;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+}
+
+/* Jetons : un anneau de lumière autour d'un carreau. Plus la somme est grosse, plus ils sont chauds. */
+.chips {
+  --chip: var(--givre-vif);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+}
+
+.chips--mild { --chip: var(--nacre); }
+.chips--warm { --chip: #ffa873; }
+.chips--hot { --chip: #ff5f33; }
+
+.chips__stack {
+  display: inline-flex;
+  flex: none;
+}
+
+.chips__chip {
+  --size: max(13px, calc(var(--u) * 2.2));
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #0c1118 0 66%, var(--chip) 71%);
+  box-shadow: 0 0 calc(var(--u) * 0.9) color-mix(in oklab, var(--chip) 55%, transparent), 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.chips__chip::after {
+  content: "";
+  position: absolute;
+  inset: 27%;
+  background: var(--chip);
+  clip-path: polygon(50% 0, 88% 50%, 50% 100%, 12% 50%);
+}
+
+.chips__chip + .chips__chip {
+  margin-inline-start: calc(var(--size) * -0.5);
+}
+
+.chips__amount {
+  font-size: max(11px, calc(var(--u) * 1.55));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* L'unité s'efface devant le nombre. */
+.scene__box .unit {
+  font-size: 0.8em;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+/* Une mise : jetons et montant dans une pastille sombre, lisible sur tous les tapis. */
+.seat__bet .chips {
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 0.8) calc(var(--u) * 0.3) calc(var(--u) * 0.3);
+  border-radius: var(--r-full);
+  background: rgba(5, 8, 12, 0.66);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 26%, transparent);
+}
+
+.seat {
+  position: absolute;
+  z-index: 2;
+  /* Centré sur sa place, sans déborder de la table sur les côtés. */
+  transform: translate(clamp(calc(2px - var(--room-l, 999px)), -50%, calc(var(--room-r, 999px) - 2px - 100%)), -50%);
+}
+
+.seat--hero {
+  z-index: 3;
+}
+
+.seat__pod {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.3) calc(var(--u) * 0.5) calc(var(--u) * 0.5);
+  border: 1px solid rgba(226, 238, 255, 0.13);
+  border-radius: var(--r-full);
+  background: linear-gradient(180deg, rgba(41, 51, 66, 0.97), rgba(13, 17, 24, 0.98));
+  box-shadow: 0 calc(var(--u) * 0.6) calc(var(--u) * 1.8) rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  color: inherit;
+  text-align: start;
+  transition: border-color var(--slow), box-shadow var(--slow), opacity var(--slow), filter var(--slow);
+}
+
+button.seat__pod:hover {
+  border-color: rgba(226, 238, 255, 0.4);
+}
+
+.seat--hero .seat__pod {
+  border-color: rgba(134, 233, 240, 0.5);
+}
+
+/* À qui de jouer : une lumière fait le tour de son étiquette. */
+.seat--active .seat__pod {
+  border-color: transparent;
+  box-shadow: 0 0 calc(var(--u) * 2.6) rgba(255, 122, 61, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.seat--active .seat__pod::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -0.28 - 1px);
+  padding: max(1.5px, calc(var(--u) * 0.28));
+  border-radius: inherit;
+  background: conic-gradient(from var(--turn), rgba(134, 233, 240, 0.3) 0 34%, var(--givre-vif) 52%, var(--nacre) 64%, var(--braise-vif) 86%, var(--brasier));
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: turn 2.4s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    --turn: 1turn;
+  }
+}
+
+/* Le gagnant s'embrase. */
+.seat--win .seat__pod {
+  border-color: var(--peche);
+  box-shadow: 0 0 calc(var(--u) * 3.4) rgba(255, 122, 61, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Joueur couché : l'étiquette reste pleine (lisible sur tous les fonds), seul son contenu s'éteint. */
+.seat--folded .seat__pod {
+  border-color: rgba(226, 238, 255, 0.06);
+  background: rgba(14, 18, 24, 0.95);
+  box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.35);
+}
+
+.seat--folded .seat__pod > * {
+  opacity: 0.45;
+  filter: saturate(0.2);
+}
+
+.seat__avatar {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 3.4);
+  height: calc(var(--u) * 3.4);
+  border-radius: 50%;
+  background: linear-gradient(160deg, hsl(var(--hue) 52% 46%), hsl(var(--hue) 58% 21%));
+  box-shadow: inset 0 0 0 1px hsl(var(--hue) 80% 78% / 0.4);
+  font: 740 max(8px, calc(var(--u) * 1.2)) / 1 var(--font-title);
+  flex: none;
+}
+
+.seat__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.seat__name {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  max-width: max(calc(var(--u) * 13), 74px);
+  color: rgba(230, 238, 250, 0.84);
+  font-size: max(10.5px, calc(var(--u) * 1.4));
+  font-weight: 600;
+}
+
+.seat__position {
+  padding: 0 calc(var(--u) * 0.55);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(230, 238, 250, 0.9);
+  font-size: max(8.5px, calc(var(--u) * 1.02));
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  flex: none;
+}
+
+.seat__stack {
+  color: #ffffff;
+  font-size: max(10.5px, calc(var(--u) * 1.4));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.seat__bounty {
+  margin-inline-start: 5px;
+  color: #ffb286;
+}
+
+.seat__tag {
+  color: rgba(230, 238, 250, 0.66);
+  font-size: max(9px, calc(var(--u) * 1.1));
+}
+
+.seat__cards {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - var(--u) * 0.7);
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+/* Les deux cartes s'ouvrent légèrement en éventail. */
+.seat__cards > .pcard {
+  transform-origin: 50% 100%;
+}
+
+.seat__cards > .pcard:first-child:not(:last-child) {
+  rotate: -4deg;
+}
+
+.seat__cards > .pcard:last-child:not(:first-child) {
+  rotate: 4deg;
+}
+
+.seat--top .seat__cards > .pcard {
+  transform-origin: 50% 0;
+}
+
+.seat--folded .seat__cards {
+  opacity: 0.45;
+}
+
+.seat--top .seat__cards {
+  bottom: auto;
+  top: calc(100% - var(--u) * 0.7);
+}
+
+/* Cartes montrées à l'abattage : elles doivent rester lisibles en entier. */
+.seat__cards--open {
+  bottom: calc(100% - var(--u) * 0.1);
+}
+
+.seat--top .seat__cards--open {
+  top: calc(100% - var(--u) * 0.1);
+}
+
+.seat--hero .seat__cards {
+  bottom: calc(100% - var(--u) * 0.7);
+}
+
+.seat__dealer {
+  position: absolute;
+  right: calc(var(--u) * -1);
+  top: calc(var(--u) * -1);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: max(15px, calc(var(--u) * 2.2));
+  height: max(15px, calc(var(--u) * 2.2));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #cfd9e6);
+  color: #0c1118;
+  font-size: max(9px, calc(var(--u) * 1.2));
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+/* À gauche de la table, le bouton passe du côté du bord : la mise, elle, part vers le centre. */
+.seat--left .seat__dealer {
+  right: auto;
+  left: calc(var(--u) * -1);
+}
+
+.seat__bet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-50% + var(--bx) * var(--u)), calc(-50% + var(--by) * var(--u)));
+  animation: stake 0.36s var(--ease);
+}
+
+/* Les jetons partent du joueur. */
+@keyframes stake {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+  }
+}
+
+.seat__badge {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--u) * 0.4);
+  z-index: 4;
+  padding: calc(var(--u) * 0.2) calc(var(--u) * 1);
+  border-radius: var(--r-full);
+  background: #323d4b;
+  color: #ffffff;
+  font-size: max(10px, calc(var(--u) * 1.3));
+  font-weight: 680;
+  white-space: nowrap;
+  box-shadow: 0 calc(var(--u) * 0.3) calc(var(--u) * 0.9) rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform: translateX(-50%);
+  animation: pop 0.24s var(--ease);
+}
+
+.seat--top .seat__badge {
+  top: auto;
+  bottom: calc(100% + var(--u) * 0.4);
+}
+
+/* Du froid au chaud : passer, checker, suivre, relancer, tapis. Les mêmes teintes que les grilles et les graphiques. */
+.seat__badge--fold { background: #252d38; color: rgba(255, 255, 255, 0.76); }
+.seat__badge--check { background: #40566a; }
+.seat__badge--call { background: linear-gradient(180deg, #9ccfff, #62adf5); color: #071a2b; }
+.seat__badge--bet,
+.seat__badge--raise { background: linear-gradient(180deg, #ffab7c, #ff7a3d); color: #240c02; }
+.seat__badge--allin { background: linear-gradient(180deg, #f0b0f7, #d870e4); color: #26062b; }
+.seat__badge--win { background: linear-gradient(95deg, #a9f0f4, #ffffff 34%, #ffc79b 66%, #ff8a52); color: #1a0f0a; }
+
+/* ── Verdicts ───────────────────────────────────────────────────── */
+.quality {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quality--bon { background: var(--pos-soft); color: var(--pos); }
+.quality--correct { background: var(--info-soft); color: var(--info); }
+.quality--erreur { background: var(--warn-soft); color: var(--warn); }
+.quality--grosse-erreur { background: var(--neg-soft); color: var(--neg); }

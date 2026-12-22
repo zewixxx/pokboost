@@ -1,0 +1,190 @@
+import type { CourseModule } from "./types";
+
+export const TOURNOIS: CourseModule = {
+  id: "tournois",
+  title: "Les tournois",
+  level: "Intermédiaire",
+  description: "Petits tapis, bulle, paliers de prix et primes : ce que le cash game n'apprend pas.",
+  lessons: [
+    {
+      id: "phases-tournoi",
+      title: "Les phases d'un tournoi",
+      minutes: 6,
+      goal: "Adapter son jeu à la profondeur et au moment du tournoi.",
+      blocks: [
+        { kind: "texte", text: "En tournoi, ton tapis se mesure en **grosses blindes**, jamais en jetons. Les blindes montent : la même pile de 10 000 jetons vaut 100 bb au début et 10 bb deux heures plus tard." },
+        { kind: "tableau", head: ["Tapis", "Comment jouer"], rows: [
+          ["Plus de 50 bb", "Comme en cash game, un peu plus large grâce aux antes"],
+          ["25 à 50 bb", "Ouvertures petites, peu de suivis hors de position"],
+          ["12 à 25 bb", "Ouvertures, et sur-relances à tapis face aux ouvertures tardives"],
+          ["Moins de 12 bb", "Tapis ou passe quand personne n'est entré"],
+        ] },
+        { kind: "liste", items: [
+          "**Début** : tapis profonds, adversaires larges. Joue pour la valeur, évite les gros bluffs.",
+          "**Milieu** : les antes arrivent. Voler les blindes devient une source de revenus.",
+          "**Bulle** : les petits tapis se crispent. Le gros tapis met la pression.",
+          "**Table finale** : chaque place gagnée vaut de l'argent. On calcule avec l'ICM.",
+        ] },
+        { kind: "attention", text: "Ce qui compte, c'est le **tapis effectif** : le plus petit des deux. Avec 60 bb contre un joueur à 9 bb, tu joues un coup à 9 bb." },
+      ],
+      keep: [
+        "Compte toujours en grosses blindes.",
+        "Le plus petit tapis du coup dicte la stratégie.",
+        "Sous 12 bb : tapis ou passe.",
+      ],
+      quiz: [
+        { question: "Tu as 40 bb, la grosse blinde en a 8. Au bouton, le coup se joue à…", choices: ["40 bb", "24 bb", "8 bb contre lui"], answer: 2, why: "Le tapis effectif est le plus petit des deux. Pense aussi à celui de la petite blinde." },
+        { question: "Pourquoi voler plus souvent en milieu de tournoi ?", choices: ["Il y a des antes au pot", "On est fatigué", "Les cartes sont meilleures"], answer: 0, why: "Le pot de départ passe de 1,5 bb à environ 2,5 bb." },
+      ],
+    },
+    {
+      id: "petit-tapis",
+      title: "Petit tapis : pousser ou passer",
+      minutes: 8,
+      goal: "Savoir quand faire tapis avec moins de 12 bb.",
+      blocks: [
+        { kind: "texte", text: "Avec 10 bb, une relance normale t'engage sans te laisser de place pour jouer ensuite. Faire **tapis** directement est plus fort : les autres doivent payer tout ton tapis sans te connaître, et tu verras toujours les cinq cartes." },
+        { kind: "tableau", head: ["Ton tapis", "Petite blinde", "Bouton", "Cutoff", "5 joueurs derrière"], rows: [
+          ["5 bb", "82 %", "57 %", "50 %", "39 %"],
+          ["8 bb", "76 %", "47 %", "36 %", "27 %"],
+          ["10 bb", "71 %", "43 %", "33 %", "23 %"],
+          ["12 bb", "67 %", "39 %", "32 %", "20 %"],
+        ] },
+        { kind: "texte", text: "Ces chiffres sont calculés par l'application : c'est l'équilibre à tapis égaux, avec 1 bb d'antes au pot. Personne ne peut faire mieux qu'y répondre exactement." },
+        { kind: "range", title: "Tapis au bouton avec 10 bb", notation: "22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 96s+, 86s+, 75s+, 65s, 54s, A2o+, K5o+, Q9o+, J9o+, T9o" },
+        { kind: "titre", text: "Payer un tapis" },
+        { kind: "texte", text: "C'est un calcul de cotes pur. Il fait tapis à 10 bb en petite blinde, tu es en grosse blinde : il y a 11 bb et les antes au pot, 9 à payer. Il te faut environ 43 % d'équité contre **sa range**, pas contre une main précise. À l'équilibre, tu paies un peu plus d'une main sur deux." },
+        { kind: "attention", text: "N'attends pas de descendre à 4 bb. En dessous de 6, tes tapis ne font plus peur : tout le monde paie, tu perds l'avantage de faire passer." },
+      ],
+      keep: [
+        "Sous 12 bb, tapis ou passe.",
+        "Bouton à 10 bb : environ 43 % des mains.",
+        "Faire tapis est plus large que payer un tapis.",
+      ],
+      quiz: [
+        { question: "8 bb au bouton, tout le monde passe, tu as K♣ 8♦.", choices: ["Tapis", "Passe"], answer: 0, why: "À 8 bb, on pousse près d'une main sur deux au bouton : K-8 en fait partie." },
+        { question: "Pourquoi pousse-t-on plus large qu'on ne paie ?", choices: ["Par habitude", "Pousser peut faire passer, payer jamais"], answer: 1, why: "Le tapis gagne de deux façons : sans combat, ou à l'abattage." },
+        { question: "Le danger d'attendre avec 4 bb :", choices: ["Les autres paient avec n'importe quoi", "On est éliminé d'office"], answer: 0, why: "Le prix est si bon pour eux que tu ne fais plus passer personne." },
+      ],
+      practice: { to: "entrainement/tapis", label: "S'entraîner au tapis ou passe" },
+    },
+    {
+      id: "icm",
+      title: "L'ICM : ce que valent vraiment tes jetons",
+      minutes: 8,
+      goal: "Comprendre pourquoi doubler son tapis ne double pas ses gains.",
+      blocks: [
+        { kind: "texte", text: "En cash game, 100 jetons valent 100 jetons. En tournoi, non : le gagnant a **tous** les jetons mais ne touche qu'une partie du prix. L'**ICM** traduit chaque tapis en argent, selon les chances de finir à chaque place." },
+        { kind: "tableau", head: ["Joueur", "Jetons", "Part des jetons", "Valeur (prix : 50 / 30 / 20)"], rows: [
+          ["A", "5 000", "50 %", "38,4"],
+          ["B", "3 000", "30 %", "32,8"],
+          ["C", "2 000", "20 %", "28,9"],
+        ] },
+        { kind: "texte", text: "Le premier a la moitié des jetons mais seulement 38 % de l'argent. Le dernier a 20 % des jetons et vaut 29 %, parce qu'il a déjà 20 garantis. **Les jetons gagnés valent moins que les jetons perdus.**" },
+        { kind: "titre", text: "La conséquence : la prime de risque" },
+        { kind: "texte", text: "Près de la bulle, perdre son tapis coûte plus cher que de le doubler ne rapporte. Il faut donc **plus d'équité** que les cotes du pot ne le disent. À quatre joueurs pour trois places payées, un tapis moyen qui affronte le chef de table peut avoir besoin de **73 %** au lieu de 50." },
+        { kind: "liste", items: [
+          "**Gros tapis** : attaque les moyens, ils ont le plus à perdre.",
+          "**Tapis moyen** : évite les gros, joue contre les petits.",
+          "**Petit tapis** : tu as peu à perdre, ta prime de risque est faible.",
+        ] },
+        { kind: "astuce", text: "L'outil Tournoi calcule la valeur de chaque tapis, la prime de risque de chaque duel, et le partage équitable si la table veut s'arranger." },
+      ],
+      keep: [
+        "Le gagnant a tous les jetons, pas tout l'argent.",
+        "Près des paliers, il faut plus d'équité pour s'engager.",
+        "Les tapis moyens souffrent le plus.",
+      ],
+      quiz: [
+        { question: "Prix 50 / 30 / 20. Le joueur qui a 50 % des jetons a environ…", choices: ["50 % des prix", "38 % des prix", "60 % des prix"], answer: 1, why: "Il ne peut pas gagner plus que le premier prix, et les autres ont déjà une place garantie." },
+        { question: "À la bulle, qui doit le plus éviter le chef de table ?", choices: ["Le plus petit tapis", "Un tapis moyen"], answer: 1, why: "Il peut être éliminé avant le plus petit tapis, qui n'aurait plus qu'à attendre." },
+        { question: "L'ICM rend les paiements de tapis…", choices: ["Plus serrés", "Plus larges"], answer: 0, why: "Perdre coûte plus que gagner ne rapporte : on exige plus d'équité." },
+      ],
+      practice: { to: "tournoi/icm", label: "Calculer une situation ICM" },
+    },
+    {
+      id: "bulle-table-finale",
+      title: "Bulle et table finale",
+      minutes: 7,
+      goal: "Utiliser la peur des autres, et gérer la sienne.",
+      blocks: [
+        { kind: "texte", text: "La **bulle**, c'est le moment où le prochain éliminé ne touche rien. Beaucoup de joueurs veulent seulement passer. C'est là qu'on prend le plus de jetons sans combattre." },
+        { kind: "liste", items: [
+          "**Avec le plus gros tapis** : ouvre presque toutes les mains quand les tapis moyens sont dans les blindes. Ils ne peuvent payer qu'avec une très bonne main.",
+          "**Avec un tapis moyen** : laisse le gros tranquille, vole ceux qui te craignent.",
+          "**Avec un petit tapis** : compte combien de tours tu peux tenir, et regarde s'il y a plus petit que toi.",
+        ] },
+        { kind: "titre", text: "En table finale" },
+        { kind: "texte", text: "Les écarts de prix grandissent à chaque place. Avant chaque coup important, regarde les tapis : s'il reste un joueur à 3 bb, ne risque pas ton tournoi avec A-10. Une fois les petits partis, la pression baisse et tu peux rejouer normalement." },
+        { kind: "attention", text: "Ne confonds pas prudence et peur. Se laisser grignoter jusqu'à 6 bb pour « gagner une place » coûte souvent plus cher que le palier lui-même : l'essentiel de l'argent est dans les trois premières places." },
+        { kind: "texte", text: "Si on te propose un **partage**, compare avec la valeur ICM de ton tapis, jamais avec ta part de jetons : le chef de table en jetons a toujours intérêt à proposer la seconde." },
+      ],
+      keep: [
+        "À la bulle, le gros tapis vole les moyens.",
+        "Regarde les petits tapis avant de t'engager.",
+        "Un partage se juge à la valeur ICM.",
+      ],
+      quiz: [
+        { question: "Bulle, tu es chef de table au bouton, deux tapis moyens en blindes.", choices: ["J'attends une bonne main", "J'ouvre très large"], answer: 1, why: "Ils risquent l'élimination, pas toi : ils se couchent presque toujours." },
+        { question: "Il reste un joueur à 2 bb, tu en as 18. Le chef de table fait tapis, tu as A♠ 10♦.", choices: ["Je paie", "Je passe"], answer: 1, why: "Le petit tapis va presque sûrement sortir avant toi : inutile de risquer ta place." },
+      ],
+      practice: { to: "jouer", label: "Jouer une table finale" },
+    },
+    {
+      id: "tournois-a-primes",
+      title: "Les tournois à primes (KO)",
+      minutes: 7,
+      goal: "Savoir combien élargir ses paiements pour une prime.",
+      blocks: [
+        { kind: "texte", text: "Dans un tournoi **KO**, une partie du prix récompense chaque élimination. En **KO progressif**, tu touches la moitié de la prime tout de suite, l'autre moitié grossit ta propre tête." },
+        { kind: "texte", text: "Pour décider, transforme la prime en jetons : combien de jetons faut-il gagner pour la même somme ?" },
+        { kind: "formule", formula: "prime en jetons = prime touchée ÷ part « prix » du droit d'entrée × tapis de départ", example: "Tournoi à 10 € : 5 € de prix, 5 € de prime, 10 000 jetons au départ. Une prime de 5 €, dont 2,50 € tout de suite, vaut au moins 5 000 jetons." },
+        { kind: "texte", text: "Ajoute ces jetons au pot pour calculer tes cotes. Payer 6 000 pour en gagner 8 000 demande 43 %. Avec 5 000 jetons de prime en plus, il ne faut plus que **32 %**." },
+        { kind: "attention", text: "Tu ne gagnes la prime que si tu **couvres** l'adversaire, c'est-à-dire si tu as autant ou plus de jetons que lui. Couvert par lui, joue presque normalement." },
+        { kind: "liste", items: [
+          "En **début** de tournoi, la prime vaut beaucoup par rapport aux tapis : paie bien plus large les petits tapis.",
+          "En **fin** de tournoi, elle pèse moins en blindes, mais les primes ont grossi : refais le calcul.",
+          "Garde un tapis qui couvre les autres : c'est lui qui donne accès aux primes.",
+        ] },
+      ],
+      keep: [
+        "Convertis la prime en jetons et ajoute-la au pot.",
+        "Pas de prime si tu ne couvres pas.",
+        "Avoir un gros tapis vaut plus qu'en tournoi normal.",
+      ],
+      quiz: [
+        { question: "Un joueur à 6 bb fait tapis, tu le couvres, il a une grosse prime. Tes paiements sont…", choices: ["Plus larges", "Plus serrés", "Identiques"], answer: 0, why: "La prime s'ajoute à ce que tu peux gagner : il faut moins d'équité." },
+        { question: "Il te couvre. La prime sur sa tête…", choices: ["Compte entièrement", "Ne compte pas pour ce coup"], answer: 1, why: "Tu ne peux pas l'éliminer." },
+      ],
+      practice: { to: "tournoi/primes", label: "Calculer la valeur d'une prime" },
+    },
+    {
+      id: "expresso",
+      title: "Expresso, Spin et Sit & Go",
+      minutes: 7,
+      goal: "Jouer court, à trois puis en duel.",
+      blocks: [
+        { kind: "texte", text: "Trois joueurs, 25 bb au départ, des niveaux de quelques minutes : tu joues tout de suite avec un petit tapis. Le premier prend presque tout, donc l'ICM ne compte pratiquement pas. **Chaque jeton compte pareil.**" },
+        { kind: "liste", items: [
+          "**Bouton** : ouvre environ 43 % des mains, à 2 bb.",
+          "**Petite blinde** : joue trois mains sur quatre, souvent en limpant contre un joueur qui ne punit pas.",
+          "**Grosse blinde** : défends très large, le prix est excellent.",
+          "**Sous 12 bb** : tapis ou passe, sauf en petite blinde où le limp reste bon.",
+        ] },
+        { kind: "titre", text: "Le duel" },
+        { kind: "texte", text: "En duel, la petite blinde est aussi le bouton : elle parle en premier avant le flop, en dernier ensuite. Elle joue plus de **85 %** de ses mains. Une paire, même petite, est une bonne main : l'adversaire n'a rien deux fois sur trois." },
+        { kind: "attention", text: "La variance est énorme : avec 37 % de victoires, un bon joueur perd encore de l'argent après 1 000 parties dans un quart des cas. Prévois au moins **100 droits d'entrée**, et plutôt 150." },
+      ],
+      keep: [
+        "Le gagnant prend tout : pas d'ICM, beaucoup d'agression.",
+        "En duel, le bouton joue presque tout.",
+        "100 à 150 droits d'entrée de capital.",
+      ],
+      quiz: [
+        { question: "En duel, qui parle en premier après le flop ?", choices: ["Le bouton", "La grosse blinde"], answer: 1, why: "Le bouton (petite blinde) parle en dernier sur toutes les rues après le flop." },
+        { question: "L'ICM dans un Expresso où le premier prend tout…", choices: ["Est essentiel", "Ne joue pas"], answer: 1, why: "Avec un seul prix, la valeur des jetons est proportionnelle à leur nombre." },
+      ],
+      practice: { to: "jouer", label: "Jouer un Expresso" },
+    },
+  ],
+};

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<meta charset="utf-8" />
+<title>Vérification de la table</title>
+<body>
+  <div id="banc"></div>
+  <script type="module">
+    // Banc d'essai de la table, servi par Vite et piloté par verifier.mjs : rien ici n'entre dans l'application.
+    import "/src/styles/fonts.css";
+    import "/src/styles/tokens.css";
+    import "/src/styles/base.css";
+    import "/src/styles/ui.css";
+    import "/src/styles/poker.css";
+    import { createElement } from "react";
+    import { createRoot } from "react-dom/client";
+    import { TableScene } from "/src/ui/poker/TableScene.tsx";
+
+    const ORDER = {
+      2: ["BTN", "BB"],
+      3: ["BTN", "SB", "BB"],
+      4: ["CO", "BTN", "SB", "BB"],
+      5: ["HJ", "CO", "BTN", "SB", "BB"],
+      6: ["UTG", "HJ", "CO", "BTN", "SB", "BB"],
+      7: ["UTG", "LJ", "HJ", "CO", "BTN", "SB", "BB"],
+      8: ["UTG", "UTG+1", "LJ", "HJ", "CO", "BTN", "SB", "BB"],
+      9: ["UTG", "UTG+1", "UTG+2", "LJ", "HJ", "CO", "BTN", "SB", "BB"],
+    };
+    const LABEL = { UTG: "UTG", "UTG+1": "UTG+1", "UTG+2": "UTG+2", LJ: "Lojack", HJ: "Hijack", CO: "Cutoff", BTN: "Bouton", SB: "Petite blinde", BB: "Grosse blinde" };
+    // Pseudos longs exprès : ils donnent les étiquettes les plus larges.
+    const NICK = ["Toi", "Margot_75", "xX_Karim_Xx", "Alix", "LeRequin06", "Victor", "Jade", "Bluffeur33", "Samy"];
+    const SHOWN = [[48, 49], [12, 25], [30, 31], [8, 21], [44, 45], [2, 15], [36, 37], [20, 33], [6, 19]];
+    const BETS = [8.5, 26.8, 13.5, 4, 100, 26.8, 7.5, 61.2, 2.5];
+    let root = null;
+
+    /** Préflop (blindes, une relance), après le flop (une mise par joueur) ou abattage (cartes montrées). */
+    // Positions finales : les cartes et les mises arrivent en mouvement, on mesure une fois posées.
+    document.documentElement.dataset.effects = "calm";
+    window.dessiner = (n, width, mode, sceneHeight) => {
+      root?.unmount();
+      const box = document.getElementById("banc");
+      box.style.width = `${width}px`;
+      box.style.setProperty("--scene-h", sceneHeight ?? "");
+      const seats = Array.from({ length: n }, (_, i) => {
+        const position = ORDER[n][(i + (mode === "preflop" ? 2 : 0)) % n];
+        const bet = mode === "preflop" ? (position === "SB" ? 0.5 : position === "BB" ? 1 : i === 0 ? 2.5 : i === n - 1 ? 10.5 : 0) : mode === "abattage" ? 0 : BETS[i];
+        const badge = mode === "abattage" ? (i === 1 ? { label: "Gagne 67,3 bb", tone: "win" } : undefined) : bet > 1 && i ? { label: `Relance ${String(bet).replace(".", ",")} bb`, tone: "raise" } : undefined;
+        return {
+          name: mode === "preflop" ? (i === 0 ? "Toi" : LABEL[position]) : NICK[i],
+          position: mode === "preflop" && i > 0 ? "" : position,
+          stack: 93.5 - i * 4.5,
+          bet,
+          cards: i === 0 ? [50, 27] : mode === "abattage" ? SHOWN[i] : "dos",
+          folded: false,
+          active: i === 0,
+          dealer: position === "BTN",
+          badge,
+        };
+      });
+      root = createRoot(box);
+      root.render(createElement(TableScene, { seats, board: mode === "preflop" ? [] : [5, 18, 33, 41, 47], pot: 67.3, caption: mode === "preflop" ? "Tapis de 100 bb" : "Tournoi, niveau 12", showBoard: mode !== "preflop" }));
+    };
+
+    window.taille = () => {
+      const scene = document.querySelector(".scene__box")?.getBoundingClientRect();
+      return scene ? `${Math.round(scene.width)}x${Math.round(scene.height)}` : "";
+    };
+
+    /** Tout ce qui se recouvre de plus de 1,5 px dans les deux sens, et ce qui sort de la table. */
+    window.mesurer = (label) => {
+      const box = document.getElementById("banc");
+      const seatsOf = [...box.querySelectorAll(".seat")];
+      const part = (selector) => [...box.querySelectorAll(selector)].map((e) => ({ e, r: e.getBoundingClientRect(), seat: seatsOf.indexOf(e.closest(".seat")) }));
+      const bets = part(".seat__bet"), pods = part(".seat__pod"), cards = part(".seat__cards"), badges = part(".seat__badge"), dealers = part(".seat__dealer");
+      const center = [...part(".scene__board"), ...part(".pot"), ...part(".scene__caption")];
+      const name = (p) => (p.seat < 0 ? p.e.className.split(" ")[0] : `siège ${p.seat}`);
+      const found = [];
+      const hit = (a, b) => {
+        const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        return x > 1.5 && y > 1.5 ? `${Math.round(x)}×${Math.round(y)} px` : null;
+      };
+      const check = (A, B, what, { others = false, pairs = false } = {}) => {
+        A.forEach((a, i) =>
+          B.forEach((b, j) => {
+            if (a.e === b.e || (others && a.seat === b.seat) || (pairs && j <= i)) return;
+            const h = hit(a, b);
+            if (h) found.push(`${label} : ${what}, ${name(a)} / ${name(b)}, ${h}`);
+          }),
+        );
+      };
+      check(bets, pods, "mise sur une étiquette");
+      check(bets, cards, "mise sur des cartes");
+      check(bets, badges, "mise sur une action");
+      check(bets, center, "mise sur le centre");
+      check(bets, dealers, "mise sur le bouton");
+      check(bets, bets, "deux mises", { pairs: true });
+      check(pods, pods, "deux étiquettes", { pairs: true });
+      check(pods, center, "étiquette sur le centre");
+      check(cards, pods, "cartes sur l'étiquette d'un autre", { others: true });
+      check(badges, pods, "action sur l'étiquette d'un autre", { others: true });
+      check(cards, center, "cartes sur le centre");
+      check(badges, center, "action sur le centre");
+      check(badges, cards, "action sur les cartes d'un autre", { others: true });
+      check(cards, cards, "cartes de deux joueurs", { pairs: true, others: true });
+      check(badges, badges, "deux actions", { pairs: true, others: true });
+      const limit = box.getBoundingClientRect();
+      for (const p of [...pods, ...badges, ...bets]) {
+        const out = Math.max(limit.left - p.r.left, p.r.right - limit.right);
+        if (out > 4) found.push(`${label} : ${p.e.className.split(" ")[0]} du ${name(p)} sort de la table de ${Math.round(out)} px`);
+      }
+      return found;
+    };
+    window.pret = true;
+  </script>
+</body>
+</html>

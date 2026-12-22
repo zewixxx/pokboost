@@ -1,0 +1,49 @@
+# Version Windows : installeur et version portable, dans release/.
+# Commande : npm run electron:build
+# Identité d'avant Pokboost, gardée exprès : l'installeur reconnaît l'ancienne version et la remplace, au lieu d'en ajouter une deuxième.
+appId: com.poker.projet-pok
+productName: Pokboost
+copyright: Licence MIT © 2026 zewixxx
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron-dist/**/*
+  # Range-tables vit à part, hors de l'archive de l'application : c'est un autre programme.
+  - "!electron-dist/range-tables/**"
+  - build/icon.png
+  - package.json
+  # L'assistant local calcule sur le processeur : les versions pour cartes graphiques pèseraient des centaines de Mo pour rien.
+  - "!node_modules/@node-llama-cpp/*cuda*/**"
+  - "!node_modules/@node-llama-cpp/*vulkan*/**"
+  - "!node_modules/@node-llama-cpp/*arm64*/**"
+  # Rien ne se compile sur l'ordinateur du joueur : ni les sources du composant de calcul, ni TypeScript.
+  - "!node_modules/node-llama-cpp/llama/gitRelease.bundle"
+  - "!node_modules/typescript/**"
+extraResources:
+  - from: electron-dist/range-tables
+    to: range-tables
+asarUnpack:
+  - node_modules/node-llama-cpp/**/*
+  - node_modules/@node-llama-cpp/**/*
+electronLanguages: [fr, en-US]
+afterPack: scripts/set-exe-icon.cjs
+win:
+  icon: build/icon.ico
+  # L'outil officiel de signature exige des droits d'administrateur : l'icône est posée par scripts/set-exe-icon.cjs.
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Pokboost
+  installerLanguages: [fr_FR]
+  artifactName: Pokboost-${version}-installation.${ext}
+portable:
+  artifactName: Pokboost-${version}-portable.${ext}

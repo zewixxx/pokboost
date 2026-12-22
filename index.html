@@ -2,23 +2,59 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pokboost : apprendre, jouer et progresser au poker</title>
+    <meta name="description" content="Coach de poker gratuit et sans compte : cours, entraînement, table contre l’ordinateur, analyse de tes mains, ranges, solveur, ICM et suivi de capital. Tout reste sur ton appareil." />
     <meta name="color-scheme" content="dark light" />
-    <title>Projet-pok</title>
+    <meta name="theme-color" content="#07090d" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Pokboost" />
+    <meta property="og:description" content="Coach de poker gratuit : cours, entraînement, analyse de tes mains, solveur et suivi. Sans compte, sans publicité." />
+    <!-- Thème choisi posé avant le premier affichage : pas d'éclair blanc ou noir au démarrage. -->
+    <script src="./theme.js"></script>
     <style>
-      /* Fond posé avant le chargement du CSS : pas de flash blanc au démarrage. */
       html {
-        background: #080c15;
+        background: #07090d;
       }
-      @media (prefers-color-scheme: light) {
-        html {
-          background: #f1f4fa;
+      html[data-theme="light"] {
+        background: #f3f3f1;
+      }
+      /* L'icône, le temps que l'application arrive. */
+      .depart {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        animation: battre 1.5s ease-in-out infinite;
+      }
+      @keyframes battre {
+        50% {
+          transform: scale(0.94);
+          opacity: 0.7;
         }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .depart {
+          animation: none;
+        }
+      }
+      .sans-script {
+        max-width: 34rem;
+        margin: 20vh auto;
+        padding: 0 1.5rem;
+        color: #8a95a7;
+        font: 1.05rem/1.6 system-ui, sans-serif;
       }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><img class="depart" src="./favicon.svg" width="88" height="88" alt="" /></div>
+    <noscript>
+      <p class="sans-script">Pokboost a besoin de JavaScript : tous les calculs se font dans ton navigateur. Active-le, puis recharge la page.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

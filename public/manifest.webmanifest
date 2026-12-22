@@ -1,0 +1,31 @@
+{
+  "name": "Pokboost",
+  "short_name": "Pokboost",
+  "description": "Coach de poker gratuit : cours, entraînement, analyse de tes mains, solveur et suivi. Tout reste sur ton appareil.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#07090d",
+  "theme_color": "#07090d",
+  "categories": ["education", "games", "productivity"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "screenshots": [
+    { "src": "./apercu/ordinateur.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "Ton programme du jour" },
+    { "src": "./apercu/table.webp", "sizes": "1920x1200", "type": "image/webp", "form_factor": "wide", "label": "Une partie contre l’ordinateur, commentée par le coach" },
+    { "src": "./apercu/telephone.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Ton programme du jour" },
+    { "src": "./apercu/telephone-main.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Une main relue coup par coup" }
+  ],
+  "shortcuts": [
+    { "name": "S’entraîner", "url": "./#/entrainement" },
+    { "name": "Jouer", "url": "./#/jouer" },
+    { "name": "Importer des mains", "url": "./#/importer" }
+  ]
+}

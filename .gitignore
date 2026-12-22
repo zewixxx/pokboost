@@ -10,13 +10,7 @@ _bmad/
 _bmad-output/
 brainstorming/
 *.tsbuildinfo
-vite.config.js
-vite.config.d.ts
 *.local
 *.log
 .DS_Store
 Thumbs.db
-scripts/run-checks.log
-
-# Données générées par l'import (regénérables depuis history/)
-src/features/import/hands/

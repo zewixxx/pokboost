@@ -1,82 +1,42 @@
 {
-  "name": "projet-pok",
+  "name": "pokboost",
+  "version": "2.0.0",
   "private": true,
-  "description": "Coach poker local pour revoir ses tournois",
-  "author": "Projet-pok",
-  "version": "0.1.0",
+  "description": "Coach de poker gratuit : cours, entraînement, table contre l'ordinateur, analyse de mains, solveur et suivi.",
+  "license": "MIT",
+  "author": "zewixxx",
+  "homepage": "https://zewixxx.github.io/pokboost/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zewixxx/pokboost.git"
+  },
   "main": "electron-dist/main.js",
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "check": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p tsconfig.electron.json",
     "test": "vitest run",
-    "electron:compile": "tsc -p tsconfig.electron.json",
-    "icon": "node scripts/make-icon.cjs",
-    "electron:dev": "npm run electron:compile && concurrently -k -n VITE,ELECTRON -c cyan,yellow \"vite\" \"wait-on http://localhost:5173 && electron . --dev\"",
+    "build": "npm run check && vite build",
+    "preview": "vite preview",
+    "example": "vite-node scripts/gen-example.ts",
+    "icons": "vite-node scripts/make-icons.ts",
+    "table:verifier": "electron scripts/table/verifier.mjs",
+    "electron:compile": "vite-node scripts/build-electron.ts && node scripts/build-range-tables.mjs",
+    "electron:dev": "npm run electron:compile && concurrently -k -n SITE,FENETRE -c cyan,yellow \"vite\" \"wait-on http://localhost:5173 && electron . --dev\"",
     "electron:preview": "npm run build && npm run electron:compile && electron .",
     "electron:build": "npm run build && npm run electron:compile && electron-builder"
   },
-  "build": {
-    "appId": "com.poker.projet-pok",
-    "productName": "Projet-pok",
-    "copyright": "Copyright © 2026",
-    "directories": {
-      "output": "release"
-    },
-    "afterPack": "scripts/set-exe-icon.cjs",
-    "files": [
-      "dist/**/*",
-      "electron-dist/**/*",
-      "build/icon.png",
-      "package.json",
-      "!node_modules/@node-llama-cpp/win-x64-cuda*/**",
-      "!node_modules/@node-llama-cpp/win-x64-vulkan/**",
-      "!node_modules/@node-llama-cpp/win-arm64/**"
-    ],
-    "asarUnpack": [
-      "electron-dist/**/*",
-      "node_modules/node-llama-cpp/**/*",
-      "node_modules/@node-llama-cpp/**/*"
-    ],
-    "win": {
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false,
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "shortcutName": "Projet-pok"
-    }
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "adm-zip": "^0.5.16",
-    "lucide-react": "^1.61.0",
-    "node-llama-cpp": "^3.22.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+  "optionalDependencies": {
+    "node-llama-cpp": "^3.22.2"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/mona-sans": "^5.3.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
     "@testing-library/user-event": "^14.5.2",
-    "@types/adm-zip": "^0.5.7",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
@@ -84,7 +44,12 @@
     "concurrently": "^9.0.0",
     "electron": "^34.0.0",
     "electron-builder": "^25.0.0",
+    "esbuild": "^0.21.5",
     "jsdom": "^26.1.0",
+    "lucide-react": "^1.61.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "resedit": "^1.7.2",
     "typescript": "^5.6.3",
     "vite": "^5.4.9",
     "vitest": "^2.1.4",

@@ -1,131 +1,88 @@
-/**
- * Choix et téléchargement du modèle de langage local (format GGUF).
- * Rien n'est téléchargé sans une action explicite de l'utilisateur.
- */
+/** Modèles de langage proposés : licence libre (Apache 2.0), format GGUF, calcul sur le processeur. */
+import { createWriteStream, existsSync, statSync } from "node:fs";
+import { mkdir, rename, rm } from "node:fs/promises";
+import path from "node:path";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream } from "node:stream/web";
 
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from "fs";
-import path from "path";
-import { Readable } from "stream";
-import { pipeline } from "stream/promises";
-
-export interface ModelSpec {
+export interface Model {
   id: string;
   label: string;
-  file: string;
+  description: string;
   url: string;
   sizeMb: number;
-  /** Mémoire vive totale minimale conseillée. */
-  minRamGb: number;
+  /** Mémoire vive conseillée. */
+  memoryGb: number;
 }
 
-export const MODELS: ModelSpec[] = [
+const HUB = "https://huggingface.co";
+
+/** Du plus léger au plus lourd. */
+export const MODELS: readonly Model[] = [
   {
     id: "qwen2.5-0.5b",
-    label: "Qwen2.5 0,5B (très léger)",
-    file: "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-    url: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    label: "Très léger",
+    description: "Qwen 2.5, 0,5 milliard de paramètres. Réponse en une ou deux secondes, formulations parfois maladroites.",
+    url: `${HUB}/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf`,
     sizeMb: 469,
-    minRamGb: 0,
+    memoryGb: 0,
   },
   {
     id: "qwen2.5-1.5b",
-    label: "Qwen2.5 1,5B (léger)",
-    file: "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-    url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    label: "Léger",
+    description: "Qwen 2.5, 1,5 milliard de paramètres. Bon équilibre entre vitesse et qualité.",
+    url: `${HUB}/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf`,
     sizeMb: 1066,
-    minRamGb: 6,
-  },
-  {
-    id: "qwen2.5-3b",
-    label: "Qwen2.5 3B (équilibré)",
-    file: "qwen2.5-3b-instruct-q4_k_m.gguf",
-    url: "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
-    sizeMb: 2007,
-    minRamGb: 12,
+    memoryGb: 6,
   },
   {
     id: "qwen2.5-7b",
-    label: "Qwen2.5 7B (puissant)",
-    file: "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
-    url: "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+    label: "Puissant",
+    description: "Qwen 2.5, 7 milliards de paramètres. Le plus naturel, mais il faut patienter une vingtaine de secondes par réponse.",
+    url: `${HUB}/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf`,
     sizeMb: 4466,
-    minRamGb: 18,
+    memoryGb: 18,
   },
 ];
 
-/** Plus gros modèle qui tient confortablement dans la mémoire de la machine. */
-export function recommendModel(totalMemGb: number): ModelSpec {
-  const fit = MODELS.filter((m) => totalMemGb >= m.minRamGb);
-  return fit[fit.length - 1] ?? MODELS[0];
-}
+/** Le plus gros modèle qui tient à l'aise dans la mémoire de l'ordinateur. */
+export const recommended = (memoryGb: number): Model => MODELS.findLast((model) => memoryGb >= model.memoryGb) ?? MODELS[0];
 
-export function findModel(id: string): ModelSpec | undefined {
-  return MODELS.find((m) => m.id === id);
-}
+export const modelFile = (folder: string, model: Model): string => path.join(folder, path.basename(new URL(model.url).pathname));
 
-export function modelPath(dir: string, spec: ModelSpec): string {
-  return path.join(dir, spec.file);
-}
+const sizeOf = (file: string) => (existsSync(file) ? statSync(file).size : 0);
+const complete = (size: number, model: Model) => size >= model.sizeMb * 1024 * 1024 * 0.95;
 
-export function isModelInstalled(dir: string, spec: ModelSpec): boolean {
-  const file = modelPath(dir, spec);
-  if (!existsSync(file)) return false;
-  try {
-    // Un fichier plus petit que 90 % de la taille attendue est un téléchargement incomplet.
-    return statSync(file).size >= spec.sizeMb * 1024 * 1024 * 0.9;
-  } catch {
-    return false;
-  }
-}
+export const isInstalled = (folder: string, model: Model): boolean => complete(sizeOf(modelFile(folder, model)), model);
 
-export class DownloadCancelled extends Error {
-  constructor() {
-    super("Téléchargement annulé.");
-  }
-}
+/** Télécharge un modèle. Une coupure garde la partie déjà reçue : la fois suivante, il reprend où il en était. */
+export async function downloadModel(folder: string, model: Model, request: typeof fetch, signal: AbortSignal, onProgress: (percent: number) => void): Promise<void> {
+  await mkdir(folder, { recursive: true });
+  const file = modelFile(folder, model);
+  const part = `${file}.part`;
+  const kept = sizeOf(part);
+  const response = await request(model.url, { signal, headers: kept ? { range: `bytes=${kept}-` } : {} });
+  if (!response.ok || !response.body) throw new Error(`Téléchargement refusé : ${response.status}`);
 
-export async function downloadModel(
-  dir: string,
-  spec: ModelSpec,
-  onProgress: (receivedBytes: number, totalBytes: number) => void,
-  signal: AbortSignal,
-  fetchImpl: typeof fetch = fetch,
-): Promise<string> {
-  mkdirSync(dir, { recursive: true });
-  const final = modelPath(dir, spec);
-  const part = `${final}.part`;
-  rmSync(part, { force: true });
-
-  const res = await fetchImpl(spec.url, { signal, redirect: "follow" });
-  if (!res.ok || !res.body) throw new Error(`Téléchargement impossible (HTTP ${res.status}).`);
-  const total = Number(res.headers.get("content-length")) || spec.sizeMb * 1024 * 1024;
-
-  let received = 0;
-  let lastEmit = 0;
-  const source = Readable.fromWeb(res.body as unknown as import("stream/web").ReadableStream<Uint8Array>);
-  source.on("data", (chunk: Buffer) => {
-    received += chunk.length;
-    const now = Date.now();
-    if (now - lastEmit > 250) {
-      lastEmit = now;
-      onProgress(received, total);
-    }
+  const resumed = response.status === 206;
+  let received = resumed ? kept : 0;
+  const total = received + (Number(response.headers.get("content-length")) || model.sizeMb * 1024 * 1024);
+  const meter = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      received += chunk.length;
+      onProgress(Math.min(100, (received / total) * 100));
+      done(null, chunk);
+    },
   });
-
-  try {
-    await pipeline(source, createWriteStream(part), { signal });
-  } catch (err) {
-    rmSync(part, { force: true });
-    if (signal.aborted) throw new DownloadCancelled();
-    throw err;
+  await pipeline(Readable.fromWeb(response.body as ReadableStream), meter, createWriteStream(part, { flags: resumed ? "a" : "w" }), { signal });
+  if (!complete(received, model)) {
+    await rm(part, { force: true });
+    throw new Error("Fichier reçu incomplet");
   }
+  await rename(part, file);
+}
 
-  if (received < spec.sizeMb * 1024 * 1024 * 0.9) {
-    rmSync(part, { force: true });
-    throw new Error("Téléchargement incomplet. Réessaie.");
-  }
-  rmSync(final, { force: true });
-  renameSync(part, final);
-  onProgress(received, total);
-  return final;
+export async function removeModel(folder: string, model: Model): Promise<void> {
+  for (const file of [modelFile(folder, model), `${modelFile(folder, model)}.part`]) await rm(file, { force: true });
 }

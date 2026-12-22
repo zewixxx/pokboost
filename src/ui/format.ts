@@ -1,83 +1,64 @@
-/** Formatage des nombres à la française (virgule décimale, vrai signe moins). */
+/** Nombres, montants et dates à la française. Le signe moins est le vrai « − », plus lisible. */
+const number = (digits: number, fixed = false) =>
+  new Intl.NumberFormat("fr-FR", { maximumFractionDigits: digits, minimumFractionDigits: fixed ? digits : 0 });
+const FORMATS = [number(0), number(1), number(2), number(1, true), number(2, true)];
 
-const MINUS = "\u2212";
+const minus = (text: string) => text.replace("-", "−");
+/** -0 s'affiche « 0 ». */
+const clean = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits || 0;
 
-function groups(n: number, digits: number): string {
-  return Math.abs(n).toLocaleString("fr-FR", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
+export const fmt = (value: number, digits: 0 | 1 | 2 = 1): string => minus(FORMATS[digits].format(clean(value, digits)));
+const signed = (value: number, digits: 0 | 1 | 2) => (clean(value, digits) > 0 ? "+" : "") + fmt(value, digits);
+
+export const bb = (value: number, digits: 0 | 1 | 2 = 1): string => `${fmt(value, digits)} bb`;
+export const signedBb = (value: number, digits: 0 | 1 | 2 = 1): string => `${signed(value, digits)} bb`;
+export const signedNumber = signed;
+/** `value` entre 0 et 100. */
+export const pct = (value: number, digits: 0 | 1 = 0): string => `${fmt(value, digits)} %`;
+/** `value` entre 0 et 1. */
+export const share = (value: number, digits: 0 | 1 = 0): string => pct(value * 100, digits);
+export const signedPct = (value: number, digits: 0 | 1 = 0): string => `${signed(value, digits)} %`;
+
+export function money(value: number, currency = "€", digits: 0 | 2 = 2): string {
+  const whole = Number.isInteger(clean(value, 2)) || digits === 0;
+  return `${whole ? fmt(value, 0) : minus(FORMATS[4].format(clean(value, 2)))} ${currency}`.trim();
+}
+export const signedMoney = (value: number, currency = "€", digits: 0 | 2 = 2): string =>
+  (clean(value, 2) > 0 ? "+" : "") + money(value, currency, digits);
+
+/** Vert pour un gain, rouge pour une perte, neutre à zéro. */
+export const gainTone = (value: number): "pos" | "neg" | undefined => (value > 0.005 ? "pos" : value < -0.005 ? "neg" : undefined);
+
+/** Place à l'arrivée : 1er, 2e, 3e… */
+export const rank = (place: number): string => `${fmt(place, 0)}${place === 1 ? "er" : "e"}`;
+
+export const plural = (count: number, one: string, many = `${one}s`): string => `${fmt(count, 0)} ${Math.abs(count) >= 2 ? many : one}`;
+
+const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const DAY_SHORT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const DAY_LONG = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const TIME = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+const valid = (iso: string) => !Number.isNaN(Date.parse(iso));
+export const date = (iso: string): string => (valid(iso) ? DAY.format(new Date(iso)) : "Date inconnue");
+export const shortDate = (iso: string): string => (valid(iso) ? DAY_SHORT.format(new Date(iso)) : "—");
+export const longDate = (iso: string): string => (valid(iso) ? DAY_LONG.format(new Date(iso)) : "Date inconnue");
+export const time = (iso: string): string => (valid(iso) ? TIME.format(new Date(iso)) : "—");
+export const dateTime = (iso: string): string => (valid(iso) ? `${date(iso)}, ${time(iso)}` : "Date inconnue");
+
+export function duration(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  return hours ? `${hours} h${total % 60 ? ` ${String(total % 60).padStart(2, "0")}` : ""}` : `${total} min`;
 }
 
-/** Nombre avec signe explicite : +1,5 / −0,3. */
-export function signed(n: number, digits = 1): string {
-  const rounded = Number(n.toFixed(digits));
-  if (rounded === 0) return groups(0, digits);
-  return `${rounded > 0 ? "+" : MINUS}${groups(rounded, digits)}`;
-}
-
-/** Montant en grosses blindes : « 12,5 bb ». */
-export function fmtBb(n: number, digits = 1): string {
-  return `${n < 0 ? MINUS : ""}${groups(n, digits)}\u00a0bb`;
-}
-
-/** Montant en bb sans décimale inutile : « 3 bb », « 2,5 bb ». */
-export function fmtBbAuto(n: number): string {
-  const rounded = Math.round(n * 10) / 10;
-  return fmtBb(rounded, Number.isInteger(rounded) ? 0 : 1);
-}
-
-/** Écart de bb avec signe : « +0,74 bb ». */
-export function fmtBbSigned(n: number, digits = 2): string {
-  return `${signed(n, digits)}\u00a0bb`;
-}
-
-/** Montant en euros sans décimales superflues. */
-export function fmtEuros(n: number, opts: { sign?: boolean; digits?: number } = {}): string {
-  const abs = Math.abs(n);
-  const digits = opts.digits ?? (Number.isInteger(Number(abs.toFixed(2))) ? 0 : 2);
-  const body = `${groups(abs, digits)}\u00a0€`;
-  if (opts.sign) {
-    if (Number(abs.toFixed(digits)) === 0) return body;
-    return `${n > 0 ? "+" : MINUS}${body}`;
+export function fileSize(bytes: number): string {
+  const units = ["octets", "Ko", "Mo", "Go"];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit++;
   }
-  return n < 0 ? `${MINUS}${body}` : body;
-}
-
-export function fmtInt(n: number): string {
-  return Math.round(n).toLocaleString("fr-FR");
-}
-
-export function fmtPct(n: number, digits = 0): string {
-  return `${groups(n, digits)}\u00a0%`;
-}
-
-export function fmtDate(iso: string, style: "short" | "long" = "short"): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(
-    "fr-FR",
-    style === "long"
-      ? { weekday: "long", day: "numeric", month: "long", year: "numeric" }
-      : { day: "2-digit", month: "short", year: "numeric" },
-  );
-}
-
-export function fmtDateTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-}
-
-/** « 1 min 20 s », « 45 s ». */
-export function fmtDuration(seconds: number): string {
-  const s = Math.max(0, Math.round(seconds));
-  if (s < 60) return `${s}\u00a0s`;
-  const m = Math.floor(s / 60);
-  const rest = s % 60;
-  return rest === 0 ? `${m}\u00a0min` : `${m}\u00a0min ${rest}\u00a0s`;
-}
-
-export function pluralize(n: number, one: string, many: string): string {
-  return n > 1 ? many : one;
+  return `${fmt(value, value < 10 && unit > 0 ? 1 : 0)} ${units[unit]}`;
 }

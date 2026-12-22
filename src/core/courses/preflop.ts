@@ -1,0 +1,171 @@
+import type { CourseModule } from "./types";
+
+export const PREFLOP: CourseModule = {
+  id: "preflop",
+  title: "Le jeu préflop",
+  level: "Intermédiaire",
+  description: "Ouvrir, défendre, sur-relancer : les décisions que tu prends le plus souvent.",
+  lessons: [
+    {
+      id: "ouvrir",
+      title: "Ouvrir selon sa position",
+      minutes: 8,
+      goal: "Connaître la largeur et la taille de ses ouvertures à chaque place.",
+      blocks: [
+        { kind: "texte", text: "**Ouvrir**, c'est relancer quand personne n'est encore entré. C'est la décision la plus fréquente du poker : une petite erreur répétée à chaque tour coûte très cher." },
+        { kind: "tableau", head: ["Position", "Cash 6-max, 100 bb", "Tournoi, plus de 25 bb"], rows: [
+          ["UTG (5 derrière)", "18 %", "24 %"],
+          ["Hijack", "22 %", "28 %"],
+          ["Cutoff", "29 %", "35 %"],
+          ["Bouton", "45 %", "52 %"],
+          ["Petite blinde", "42 %", "Relance ou limp"],
+        ] },
+        { kind: "texte", text: "En tournoi, les **antes** grossissent le pot avant même qu'on joue : voler les blindes rapporte plus, donc on ouvre plus large, et plus petit." },
+        { kind: "titre", text: "Quelle taille ?" },
+        { kind: "liste", items: [
+          "**Cash game** : 2,5 bb, 3 bb en petite blinde.",
+          "**Tournoi** : 2 à 2,3 bb dès qu'il y a des antes.",
+          "**Un limpeur avant toi** : ajoute 1 bb par limpeur.",
+        ] },
+        { kind: "attention", text: "Garde la **même taille avec toutes tes mains**. Relancer plus gros avec les As, c'est l'annoncer à toute la table." },
+        { kind: "preflop", chart: "cash-open-2", title: "Ouvrir au bouton : près d'une main sur deux" },
+      ],
+      keep: [
+        "UTG environ 18 %, bouton environ 45 % en cash 6-max.",
+        "Une seule taille par position, quelle que soit la main.",
+        "Les antes élargissent les ouvertures.",
+      ],
+      quiz: [
+        { question: "Tu es au bouton, tout le monde a passé, tu as K♠ 4♠. En cash game ?", choices: ["Je passe", "Je relance à 2,5 bb", "Je limpe"], answer: 1, why: "Au bouton, toutes les mains assorties avec un Roi s'ouvrent." },
+        { question: "Pourquoi ouvre-t-on plus large en tournoi ?", choices: ["Les jetons n'ont pas de valeur", "Les antes rendent le pot plus gros", "Les adversaires sont plus faibles"], answer: 1, why: "Avec les antes, voler rapporte davantage pour le même risque." },
+        { question: "Deux joueurs ont limpé avant toi. Tu relances à…", choices: ["2,5 bb", "4,5 bb", "10 bb"], answer: 1, why: "2,5 bb + 1 bb par limpeur." },
+      ],
+      practice: { to: "entrainement/preflop", label: "Réviser ses ouvertures" },
+    },
+    {
+      id: "defendre-sa-blinde",
+      title: "Défendre sa grosse blinde",
+      minutes: 7,
+      goal: "Payer assez souvent sans tomber dans le piège du prix.",
+      blocks: [
+        { kind: "texte", text: "En grosse blinde, tu as déjà payé 1 bb. Face à une ouverture à 2,5 bb, il te reste 1,5 bb à mettre pour un pot final de 5,5 : il te faut **27 %** d'équité brute. Presque toutes les mains les ont." },
+        { kind: "texte", text: "Mais tu joueras hors de position. Une main comme Q♣ 4♦ a l'équité nécessaire et ne la **réalisera** pas : elle touchera peu, et tu ne sauras pas quoi en faire. On défend donc avec les mains qui se jouent facilement." },
+        { kind: "liste", items: [
+          "**Les mains assorties** : elles font des tirages, on sait quand continuer.",
+          "**Les cartes qui se suivent** : 8-7, 9-8, 10-8.",
+          "**Les paires** : toutes.",
+          "**Les grosses cartes dépareillées** : oui contre le bouton, beaucoup moins contre UTG.",
+        ] },
+        { kind: "tableau", head: ["Ouverture de", "Défense en cash (suivre + sur-relancer)"], rows: [
+          ["UTG", "environ 21 %"],
+          ["Cutoff", "environ 29 %"],
+          ["Bouton", "environ 45 %"],
+        ] },
+        { kind: "astuce", text: "Plus l'ouverture est petite, plus tu défends. Face à une relance minimale en tournoi avec des antes, tu dois jouer plus de 60 % de tes mains contre le bouton." },
+        { kind: "attention", text: "En **petite blinde**, c'est l'inverse : mauvais prix, pire position, et la grosse blinde peut encore relancer. Presque toujours : sur-relancer ou passer." },
+        { kind: "preflop", chart: "cash-0-vs-2", title: "Grosse blinde face au bouton" },
+      ],
+      keep: [
+        "Le prix est bon, la position est mauvaise : choisis des mains faciles à jouer.",
+        "Défends d'autant plus que l'ouvreur est proche du bouton.",
+        "En petite blinde : sur-relance ou passe.",
+      ],
+      quiz: [
+        { question: "Le bouton ouvre à 2,5 bb, tu as 9♥ 7♥ en grosse blinde.", choices: ["Je passe", "Je suis"], answer: 1, why: "Main assortie presque connectée, bon prix : c'est exactement ce qu'on défend." },
+        { question: "UTG ouvre, tu as K♦ 8♣ en grosse blinde.", choices: ["Je suis, j'ai le prix", "Je passe"], answer: 1, why: "Sa range est forte, K-8 est dominé par A-K, K-Q, K-J : l'équité ne se réalisera pas." },
+        { question: "Pourquoi suivre rarement en petite blinde ?", choices: ["C'est la pire position après le flop", "C'est interdit", "Le pot est trop petit"], answer: 0, why: "Tu parleras en premier sur toutes les rues, et la grosse blinde peut sur-relancer." },
+      ],
+      practice: { to: "entrainement/preflop", label: "S'entraîner à défendre" },
+    },
+    {
+      id: "sur-relancer",
+      title: "Sur-relancer : pourquoi et avec quoi",
+      minutes: 8,
+      goal: "Construire une range de 3-bet avec de la valeur et de bons bluffs.",
+      blocks: [
+        { kind: "texte", text: "Le **3-bet** est la relance d'une relance. Il rapporte de trois façons : il fait payer les bonnes mains plus faibles, il gagne souvent le pot tout de suite, et il te donne l'initiative dans un gros pot." },
+        { kind: "titre", text: "Deux familles de mains" },
+        { kind: "liste", items: [
+          "**Valeur** : les mains contentes d'être payées. Q-Q et mieux, A-K ; contre le bouton, ajoute J-J, 10-10, A-Q.",
+          "**Bluffs** : des mains un peu trop faibles pour suivre, avec un **bloqueur**. Les meilleurs : A-5 à A-2 assortis. Ils retirent des combinaisons de A-A et A-K, et peuvent encore faire quinte ou couleur.",
+        ] },
+        { kind: "titre", text: "La taille" },
+        { kind: "tableau", head: ["Situation", "Taille"], rows: [
+          ["En position", "3 fois l'ouverture"],
+          ["Depuis les blindes", "4 fois, parfois un peu plus"],
+          ["Un suiveur entre vous", "Ajoute une ouverture par suiveur"],
+        ] },
+        { kind: "texte", text: "Hors de position, on sur-relance plus gros : moins on veut être payé, plus on fait payer." },
+        { kind: "attention", text: "Contre un joueur qui ne se couche jamais face au 3-bet, **retire tous les bluffs** et sur-relance plus large pour la valeur : A-J, K-Q, 9-9." },
+        { kind: "preflop", chart: "cash-0-vs-2", title: "Les 3-bets de la grosse blinde face au bouton" },
+      ],
+      keep: [
+        "Valeur + bluffs avec bloqueurs.",
+        "3 fois en position, 4 fois depuis les blindes.",
+        "Pas de bluff contre ceux qui paient toujours.",
+      ],
+      quiz: [
+        { question: "Pourquoi A♠ 4♠ est-il un bon 3-bet bluff ?", choices: ["C'est une main de valeur", "Il bloque A-A et A-K et garde du potentiel", "Il bat une paire"], answer: 1, why: "L'As en main réduit ses meilleures combinaisons ; la couleur et la quinte offrent un secours." },
+        { question: "Le bouton ouvre à 2,5 bb. Depuis la grosse blinde, tu sur-relances à…", choices: ["5 bb", "Environ 11 bb", "25 bb"], answer: 1, why: "Plus de quatre fois l'ouverture, car tu joueras hors de position." },
+        { question: "L'adversaire paie tous les 3-bets. Tu…", choices: ["Bluffes plus", "Gardes seulement la valeur, en l'élargissant"], answer: 1, why: "Un bluff ne sert à rien s'il n'abandonne jamais." },
+      ],
+      practice: { to: "entrainement/preflop", label: "S'entraîner face aux ouvertures" },
+    },
+    {
+      id: "face-au-3bet",
+      title: "Quand on te sur-relance",
+      minutes: 7,
+      goal: "Choisir entre passer, suivre et sur-sur-relancer sans improviser.",
+      blocks: [
+        { kind: "texte", text: "Tu ouvres à 2,5 bb, on te sur-relance à 8 ou 11 bb. Une grande partie de ta range doit passer : c'est normal, tu avais ouvert pour voler. Si tu abandonnes autour de **la moitié du temps**, ton adversaire ne peut pas gagner en sur-relançant n'importe quoi." },
+        { kind: "liste", items: [
+          "**Suivre** : les mains solides qui se jouent bien après le flop. Paires moyennes, A-Q, A-J assorti, K-Q assorti, quelques connecteurs si tu as la position.",
+          "**4-bet pour la valeur** : K-K, A-A, souvent Q-Q et A-K.",
+          "**4-bet en bluff** : rarement, avec A-5 ou A-4 assortis.",
+          "**Passer** : tout le reste, même A-J dépareillé hors de position.",
+        ] },
+        { kind: "texte", text: "La position change tout. Au bouton face à une blinde, tu parles en dernier : tu peux continuer avec environ la moitié de tes ouvertures. UTG face au bouton, tu joueras à l'aveugle : continue seulement avec le haut de ta range." },
+        { kind: "titre", text: "La taille du 4-bet" },
+        { kind: "texte", text: "Environ **2,2 à 2,5 fois** le 3-bet. Pas besoin de plus : le pot est déjà gros. Si tu engages plus du tiers de ton tapis, réfléchis avant à ce que tu feras face à un tapis." },
+        { kind: "preflop", chart: "cash-2-vs-3bet-oop", title: "Bouton sur-relancé par une blinde" },
+      ],
+      keep: [
+        "Passer la moitié de ses ouvertures face au 3-bet est normal.",
+        "En position on suit plus, hors de position beaucoup moins.",
+        "Un 4-bet fait 2,2 à 2,5 fois le 3-bet.",
+      ],
+      quiz: [
+        { question: "Tu ouvres UTG, le bouton sur-relance, tu as A♣ J♦.", choices: ["Je suis", "Je passe", "Je fais tapis"], answer: 1, why: "Hors de position contre une range forte, A-J dépareillé est souvent dominé." },
+        { question: "Tu ouvres au bouton, la grosse blinde sur-relance, tu as 8♠ 8♦.", choices: ["Je passe", "Je suis"], answer: 1, why: "En position, une paire moyenne a assez d'équité et se joue facilement." },
+      ],
+      practice: { to: "entrainement/preflop", label: "S'entraîner face au 3-bet" },
+    },
+    {
+      id: "limpeurs-et-squeeze",
+      title: "Isoler les limpeurs, squeezer",
+      minutes: 6,
+      goal: "Profiter des joueurs passifs avant le flop.",
+      blocks: [
+        { kind: "texte", text: "Un joueur qui limpe t'offre une occasion : il a rarement une grande main, et il jouera souvent mal après le flop. Le but est de jouer contre **lui seul**, en position, avec une meilleure main. C'est l'**isolation**." },
+        { kind: "liste", items: [
+          "Relance à **3 bb + 1 bb par limpeur**, un peu plus hors de position.",
+          "Élargis en position : toutes les bonnes cartes hautes, les paires, les As assortis.",
+          "Reste serré dans les blindes : tu joueras tout le coup en premier.",
+        ] },
+        { kind: "titre", text: "Le squeeze" },
+        { kind: "texte", text: "Un joueur ouvre, un autre suit. Celui qui suit n'a presque jamais une main énorme : il aurait sur-relancé. Le premier est coincé entre vous deux. Une sur-relance à ce moment s'appelle un **squeeze** : elle gagne souvent le pot sans combat." },
+        { kind: "texte", text: "Taille : 4 fois l'ouverture, plus une ouverture par suiveur. Avec une ouverture à 2,5 bb et un suiveur, vise 12 à 13 bb." },
+        { kind: "attention", text: "N'isole pas avec une main faible contre un joueur qui paie tout. Il te faut alors une **meilleure main**, pas seulement l'initiative." },
+      ],
+      keep: [
+        "Isoler : 3 bb + 1 par limpeur, en position.",
+        "Le suiveur est rarement fort : c'est ce qui rend le squeeze rentable.",
+        "Contre un payeur, isole pour la valeur.",
+      ],
+      quiz: [
+        { question: "Un joueur limpe, tu es au bouton avec A♥ 10♥.", choices: ["Je limpe derrière", "Je relance à 4 bb", "Je passe"], answer: 1, why: "3 bb + 1 pour le limpeur : tu l'isoles en position avec une meilleure main." },
+        { question: "Pourquoi le squeeze fonctionne-t-il ?", choices: ["Le suiveur a souvent une range moyenne", "Les blindes doivent payer", "Le pot est petit"], answer: 0, why: "Avec une très bonne main, il aurait sur-relancé lui-même." },
+      ],
+    },
+  ],
+};

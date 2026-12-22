@@ -1,13 +1,14 @@
 /*
- * Design tokens — Projet-pok
- * Un seul endroit pour les couleurs, la typographie, les espacements et les ombres.
- * Thème : <html data-theme="dark|light">. Taille du texte : <html data-text="large">.
+ * Jetons de style : couleurs, typographie, espacements, mouvement. Un seul endroit à modifier.
+ *
+ * L'idée : « tête froide, jeu chaud ». Le givre dit le calme (repères, sélection, analyse), la braise dit l'élan
+ * (progression, action principale). Tout le reste est neutre, pour que les couleurs du poker gardent leur sens.
+ *
+ * <html data-theme="dark|light" data-text="large" data-deck="four" data-felt="nuit|vert|bleu|bordeaux|ardoise" data-effects="full|calm">
  */
-
 :root {
-  /* ── Typographie ─────────────────────────────────────────────── */
-  --font-sans: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui,
-    -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-title: "Mona Sans Variable", var(--font);
   --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
 
   --fs-2xs: 0.6875rem;
@@ -16,158 +17,253 @@
   --fs-md: 0.9375rem;
   --fs-lg: 1.0625rem;
   --fs-xl: 1.25rem;
-  --fs-2xl: 1.5rem;
-  --fs-3xl: 1.875rem;
-  --fs-4xl: 2.5rem;
+  --fs-3xl: 2.125rem;
 
-  /* ── Espacements (base 4 px) ─────────────────────────────────── */
-  --sp-1: 0.25rem;
-  --sp-2: 0.5rem;
-  --sp-3: 0.75rem;
-  --sp-4: 1rem;
-  --sp-5: 1.25rem;
-  --sp-6: 1.5rem;
-  --sp-8: 2rem;
-  --sp-10: 2.5rem;
-  --sp-12: 3rem;
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s10: 2.5rem;
+  --s12: 3rem;
 
-  /* ── Rayons ──────────────────────────────────────────────────── */
   --r-xs: 6px;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 22px;
-  --r-pill: 999px;
+  --r-sm: 11px;
+  --r-md: 15px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+  --r-full: 999px;
 
-  /* ── Mise en page ────────────────────────────────────────────── */
-  --sidebar-w: 248px;
-  --sidebar-w-collapsed: 76px;
-  --content-max: 1240px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-1: 120ms;
-  --dur-2: 220ms;
+  --side: 256px;
+  --content: 1200px;
 
-  /* ── Poker (identiques dans les deux thèmes) ─────────────────── */
-  --felt-hi: #1b8a66;
-  --felt-mid: #0f6148;
-  --felt-lo: #07382a;
-  --rail-hi: #2a3144;
-  --rail-lo: #121723;
-  --card-face: #fbfbfd;
-  --card-ink: #151a29;
-  --card-red: #d6283f;
-  --card-back-1: #4b57d8;
-  --card-back-2: #2d3596;
+  /* Mouvement : un ressort court pour ce qu'on touche, une sortie douce pour ce qui arrive. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: linear(0, 0.009, 0.037 2.2%, 0.158 4.9%, 0.724 14.3%, 0.918 18.7%, 1.02 23.1%, 1.056 26%, 1.069 29.2%, 1.062 34%, 1.012 46.5%, 0.997 54.6%, 0.998 74%, 1);
+  --fast: 150ms;
+  --slow: 320ms;
+  --long: 620ms;
 
-  /* Unité de dessin par défaut (la table la redéfinit : 1 % de sa largeur). */
+  /* Couleurs de la marque, identiques dans les deux thèmes : elles éclairent, elles ne portent pas de texte. */
+  --givre-vif: #86e9f0;
+  --nacre: #f2f8ff;
+  --peche: #ffc79b;
+  --braise-vif: #ff7a3d;
+  --brasier: #ff4a2a;
+  --flux: linear-gradient(90deg, var(--givre-vif), var(--nacre) 38%, var(--peche) 62%, var(--braise-vif) 84%, var(--brasier));
+  /* Grain très fin : il casse les bandes des grands dégradés sombres. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.06'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Cartes à jouer : identiques dans les deux thèmes. */
+  --card-face: #e9edf3;
+  --card-black: #10151d;
+  --card-red: #c8263b;
+  --suit-s: var(--card-black);
+  --suit-h: var(--card-red);
+  --suit-d: var(--card-red);
+  --suit-c: var(--card-black);
+
+  /*
+   * Table : une dalle sombre et polie, bordée d'une lumière qui chauffe avec le pot (--heat, de 0 à 1, posé par TableScene).
+   * Identique dans les deux thèmes.
+   */
+  --felt-hi: #1d2736;
+  --felt-mid: #111824;
+  --felt-lo: #080c13;
+  --rail-high: #39434f;
+  --rail-low: #0b0f15;
+
+  /* Unité de dessin de la table : 1 % de sa largeur, fixée en JS. */
   --u: 8px;
-
-  --act-fold: #7b879e;
-  --act-check: #9aa6bd;
-  --act-call: #34d399;
-  --act-bet: #fbbf24;
-  --act-raise: #fb923c;
-  --act-allin: #e879f9;
 }
 
-/* ── Thème sombre (par défaut) ─────────────────────────────────── */
+:root[data-deck="four"] {
+  --suit-d: #1a66c2;
+  --suit-c: #14784a;
+}
+
+:root[data-felt="vert"] {
+  --felt-hi: #17694f;
+  --felt-mid: #0c4232;
+  --felt-lo: #052019;
+}
+
+:root[data-felt="bleu"] {
+  --felt-hi: #21578c;
+  --felt-mid: #123659;
+  --felt-lo: #071a30;
+}
+
+:root[data-felt="bordeaux"] {
+  --felt-hi: #7f2f45;
+  --felt-mid: #4d1728;
+  --felt-lo: #270a13;
+}
+
+:root[data-felt="ardoise"] {
+  --felt-hi: #46525c;
+  --felt-mid: #283038;
+  --felt-lo: #12171c;
+}
+
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --bg: #07090d;
+  --surface: #0e1218;
+  --surface-2: #141922;
+  --surface-3: #1b222d;
+  --surface-4: #26303d;
+  --line: #1d2530;
+  --line-strong: #394555;
+  /* Verre : seulement pour ce qui flotte (menus, barres, bulles). Jamais sous un long texte. */
+  --glass: rgba(16, 21, 28, 0.72);
+  --glass-edge: rgba(226, 238, 255, 0.13);
+  --sheen: rgba(226, 238, 255, 0.075);
+  /* Choix segmentés et onglets : le creux, et la pastille qui y glisse. */
+  --well: #0a0e13;
+  --thumb: #26303d;
 
-  --bg: #080c15;
-  --bg-glow-1: rgba(99, 102, 241, 0.16);
-  --bg-glow-2: rgba(16, 185, 129, 0.07);
+  --text: #f2f5fa;
+  --text-2: #b3bdcc;
+  --text-3: #8a95a7;
+  /* Flèche des listes déroulantes : une image ne lit pas les variables, d'où une par thème. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238a95a7' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 
-  --surface: #0f1522;
-  --surface-2: #141c2e;
-  --surface-3: #1b2540;
-  --surface-inset: #0a0f1a;
-  --surface-glass: rgba(15, 21, 34, 0.78);
+  --primary: #f2f5fa;
+  --primary-hover: #ffffff;
+  --on-primary: #0a0d12;
+  /* Givre : sélection, focus, repères. */
+  --accent: #86e9f0;
+  --accent-soft: rgba(134, 233, 240, 0.11);
+  /* Braise : l'élan. Une seule action par écran, la progression, la série en cours. */
+  --hot: #ff8a52;
+  --hot-soft: rgba(255, 122, 61, 0.14);
+  --on-hot: #1a0a03;
 
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.32);
-  --divider: rgba(148, 163, 184, 0.1);
+  --pos: #4fdba0;
+  --pos-soft: rgba(79, 219, 160, 0.12);
+  --neg: #ff8088;
+  --neg-soft: rgba(255, 128, 136, 0.13);
+  --warn: #f7b24d;
+  --warn-soft: rgba(247, 178, 77, 0.12);
+  --info: #8dbdff;
+  --info-soft: rgba(141, 189, 255, 0.12);
 
-  --text: #eef1f8;
-  --text-2: #b4bdd1;
-  --text-3: #8d97ae;
-  --text-on-brand: #ffffff;
+  /* Actions de poker, de la plus froide à la plus chaude, et séries de graphiques : palettes validées (daltonisme et contraste). */
+  --a-allin: #d36be0;
+  --a-raise: #f0743a;
+  --a-call: #3c93e6;
+  --a-limp: #b98a1c;
+  --a-fold: #1f2833;
+  /* Texte posé sur ces couleurs. */
+  --a-ink: #080b10;
+  --a-tint: #ffffff;
+  --g1: #23a878;
+  --g2: #4c8fe8;
+  --g3: #d17f22;
+  --up: #4c8fe8;
+  --down: #f0743a;
+  --q-bon: #23a878;
+  --q-correct: #4c8fe8;
+  --q-erreur: #b98a1c;
+  --q-grosse: #dc4a5e;
 
-  --brand: #8590ff;
-  --brand-solid: #5b67f5;
-  --brand-solid-hover: #6b76ff;
-  --brand-soft: rgba(116, 128, 255, 0.15);
-  --brand-ring: rgba(133, 144, 255, 0.6);
+  /* Emblème : de la pointe à la flamme, face éclairée puis face à l'ombre. */
+  --flux-left-1: #7fe6ee;
+  --flux-left-2: #f4fbff;
+  --flux-left-3: #ffe3cb;
+  --flux-left-4: #ff9c62;
+  --flux-left-5: #ff6a33;
+  --flux-left-6: #ff4526;
+  --flux-right-1: #3fb6c4;
+  --flux-right-2: #a9cfe0;
+  --flux-right-3: #e9a57c;
+  --flux-right-4: #e8622a;
+  --flux-right-5: #d2421a;
+  --flux-right-6: #b82c10;
 
-  --pos: #34d399;
-  --pos-soft: rgba(52, 211, 153, 0.14);
-  --neg: #fb7185;
-  --neg-soft: rgba(251, 113, 133, 0.14);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.14);
-  --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.14);
-
-  --rm-fold: #131a2a;
-  --rm-presence: #5f8cff;
-
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-2: 0 10px 28px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25);
-  --shadow-3: 0 28px 70px -24px rgba(0, 0, 0, 0.75), 0 6px 16px rgba(0, 0, 0, 0.3);
-  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  --scrim: rgba(3, 6, 14, 0.66);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 24px 60px -24px rgba(0, 0, 0, 0.9), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --scrim: rgba(4, 6, 9, 0.66);
 }
 
-/* ── Thème clair ───────────────────────────────────────────────── */
 :root[data-theme="light"] {
   color-scheme: light;
-
-  --bg: #f1f4fa;
-  --bg-glow-1: rgba(99, 102, 241, 0.1);
-  --bg-glow-2: rgba(16, 185, 129, 0.06);
-
+  --bg: #f3f3f1;
   --surface: #ffffff;
-  --surface-2: #f6f8fc;
-  --surface-3: #e9edf6;
-  --surface-inset: #eef1f8;
-  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-2: #f8f8f6;
+  --surface-3: #ebebe8;
+  --surface-4: #dcdcd8;
+  --line: #e2e2de;
+  --line-strong: #b4b7bb;
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-edge: rgba(12, 15, 21, 0.1);
+  --sheen: rgba(255, 255, 255, 0.9);
+  --well: #e9e9e5;
+  --thumb: #ffffff;
 
-  --border: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(15, 23, 42, 0.24);
-  --divider: rgba(15, 23, 42, 0.07);
+  --text: #0c0f15;
+  --text-2: #434a57;
+  --text-3: #5d6573;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235d6573' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 
-  --text: #0e1526;
-  --text-2: #435068;
-  --text-3: #64708a;
-  --text-on-brand: #ffffff;
+  --primary: #0c0f15;
+  --primary-hover: #262c38;
+  --on-primary: #ffffff;
+  --accent: #0a6f7b;
+  --accent-soft: rgba(10, 125, 138, 0.1);
+  --hot: #b53c0c;
+  --hot-soft: rgba(255, 110, 50, 0.13);
+  --on-hot: #1a0a03;
 
-  --brand: #3f4cdc;
-  --brand-solid: #4a56e8;
-  --brand-solid-hover: #3b47d6;
-  --brand-soft: rgba(74, 86, 232, 0.1);
-  --brand-ring: rgba(74, 86, 232, 0.55);
+  --pos: #0d6e4a;
+  --pos-soft: rgba(13, 110, 74, 0.1);
+  --neg: #b4263a;
+  --neg-soft: rgba(180, 38, 58, 0.08);
+  --warn: #8a5200;
+  --warn-soft: rgba(224, 142, 20, 0.14);
+  --info: #1f5fae;
+  --info-soft: rgba(31, 95, 174, 0.09);
 
-  --pos: #047857;
-  --pos-soft: rgba(5, 150, 105, 0.12);
-  --neg: #be123c;
-  --neg-soft: rgba(225, 29, 72, 0.1);
-  --warn: #a15207;
-  --warn-soft: rgba(217, 119, 6, 0.13);
-  --info: #0369a1;
-  --info-soft: rgba(2, 132, 199, 0.11);
+  --a-allin: #a63fb8;
+  --a-raise: #cf4a15;
+  --a-call: #1f74c4;
+  --a-limp: #8f6a00;
+  --a-fold: #e2e3e2;
+  --a-ink: #ffffff;
+  --a-tint: #000000;
+  --g1: #12855a;
+  --g2: #2a6fd0;
+  --g3: #c26a05;
+  --up: #2a6fd0;
+  --down: #cf4a15;
+  --q-bon: #12855a;
+  --q-correct: #2a6fd0;
+  --q-erreur: #a87a10;
+  --q-grosse: #c02c45;
 
-  --rm-fold: #e2e7f2;
-  --rm-presence: #3f63e8;
+  /* Sur fond clair, le nacre disparaîtrait : l'emblème passe par l'encre. */
+  --flux-left-1: #0f8a97;
+  --flux-left-2: #22505f;
+  --flux-left-3: #5a3a36;
+  --flux-left-4: #c4481c;
+  --flux-left-5: #ee5a24;
+  --flux-left-6: #ff4a22;
+  --flux-right-1: #0a5f6b;
+  --flux-right-2: #0f2f3b;
+  --flux-right-3: #2b1d20;
+  --flux-right-4: #8f2f10;
+  --flux-right-5: #c23f12;
+  --flux-right-6: #cf3410;
 
-  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.08);
-  --shadow-2: 0 10px 28px -14px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);
-  --shadow-3: 0 28px 70px -26px rgba(15, 23, 42, 0.3), 0 6px 16px rgba(15, 23, 42, 0.08);
-  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --scrim: rgba(15, 23, 42, 0.45);
+  --shadow: 0 1px 2px rgba(12, 15, 21, 0.05);
+  --shadow-lift: 0 26px 60px -28px rgba(12, 15, 21, 0.35), 0 4px 14px rgba(12, 15, 21, 0.07);
+  --scrim: rgba(12, 15, 21, 0.36);
 }
 
-/* ── Taille du texte (accessibilité) ───────────────────────────── */
 :root[data-text="large"] {
   font-size: 112.5%;
 }

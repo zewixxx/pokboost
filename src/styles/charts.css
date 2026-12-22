@@ -1,0 +1,142 @@
+/* Graphiques : traits fins, axes discrets, bulle au survol. */
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.chart__plot {
+  position: relative;
+}
+
+.chart__plot svg {
+  display: block;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.chart__tick {
+  fill: var(--text-3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__note {
+  fill: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.chart__tip {
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--surface-2) 90%, transparent);
+  box-shadow: inset 0 1px 0 var(--sheen), var(--shadow-lift);
+  backdrop-filter: blur(14px);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart__row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bars__row {
+  display: grid;
+  grid-template-columns: minmax(58px, auto) minmax(60px, 1fr) minmax(64px, auto);
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--fs-sm);
+}
+
+.bars__label {
+  color: var(--text-2);
+  font-weight: 560;
+}
+
+.bars__track {
+  position: relative;
+  height: 14px;
+}
+
+.bars__zero {
+  position: absolute;
+  inset-block: -3px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.bars__fill {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--up);
+}
+
+.bars__fill--down {
+  border-radius: 4px 0 0 4px;
+  background: var(--down);
+}
+
+.bars__row:hover .bars__fill {
+  filter: brightness(1.12);
+}
+
+.bars__value {
+  text-align: end;
+  font-weight: 600;
+}
+
+.meter {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 90px;
+  height: 10px;
+  border-radius: var(--r-full);
+  background: var(--surface-4);
+}
+
+.meter__zone {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 3px;
+  background: var(--g1);
+  opacity: 0.5;
+}
+
+.meter__margin {
+  position: absolute;
+  top: 4px;
+  height: 2px;
+  background: var(--text-2);
+  opacity: 0.7;
+}
+
+.meter__mark {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 16px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+}

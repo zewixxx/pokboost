@@ -1,4 +1,2 @@
-/** Assemble des noms de classes en ignorant les valeurs vides. */
-export function cx(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(" ");
-}
+export type ClassValue = string | false | null | undefined;
+export const cx = (...values: ClassValue[]): string => values.filter(Boolean).join(" ");
